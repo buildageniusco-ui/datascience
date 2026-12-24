@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build A Code | Carnival Countdown</title>
+<style>
+:root{--ink:#263f38;--muted:#63766d;--teal:#277b69;--teal2:#155b50;--paper:#fffdf7;--cream:#f7f4e9;--line:#dce3d6;--mint:#e5efe3;--gold:#e5ad51;--red:#a44c3c;--editor:#1d3431}*{box-sizing:border-box}body{margin:0;background:#e8eee7;font:15px/1.45 "Trebuchet MS",Arial,sans-serif;color:var(--ink)}button,input,textarea{font:inherit}button,a.dash{cursor:pointer;font-weight:bold;border:1px solid transparent;border-radius:10px;padding:10px 13px;min-height:42px;background:var(--teal);color:white}button:hover:not(:disabled){filter:brightness(.96)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e3a334;outline-offset:3px}.secondary{background:var(--paper);color:var(--ink);border-color:var(--line)}.small{font-size:12px;padding:7px 10px;min-height:34px}.shell{max-width:1600px;margin:0 auto;padding:18px 22px 20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:12px;background:#256f60;display:grid;place-items:center;color:white;font:700 21px monospace;box-shadow:0 3px 0 #154d43}.wordmark{font-size:11px;font-weight:bold;letter-spacing:1.6px;color:#617b6c}h1{font-size:23px;line-height:1.1;margin:2px 0}h2,h3,h4,p{margin:0}h2{font-size:18px}h3{font-size:16px}.muted{color:var(--muted);font-size:12px}.topstats{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.status{display:flex;align-items:center;gap:6px;border-radius:18px;background:#f7faf3;border:1px solid #dce3d6;padding:7px 11px;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#d2a14f}.dot.ready{background:#348b6c}.dot.err{background:#b45b4e}.score{background:#fffdf7;border:1px solid var(--line);border-radius:11px;padding:7px 11px;font-size:13px;font-weight:bold}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin-top:17px;background:linear-gradient(110deg,#fefcf4 0%,#f3f2df 70%,#f2e4c0 100%);border:1px solid var(--line);padding:14px 17px;border-radius:18px;overflow:hidden}.hero h2{font-size:25px;letter-spacing:-.8px}.hero p{font-size:13px;color:var(--muted);margin-top:4px}.goalpill{font-weight:bold;font-size:13px;border:1px solid #e3c77f;background:#fff3cf;color:#876425;border-radius:11px;padding:8px 12px}.mission-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:11px 0}.mission-nav button{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;background:#f5f7ed;color:#6a7a70;border:1px solid #d5ded3;font-size:12px;padding:8px 10px;font-weight:normal;min-height:45px}.mission-nav button.active{border:2px solid var(--teal);background:#fdfbf1;color:var(--teal2);font-weight:bold;padding:7px 9px}.mission-nav button.done{background:#e0efdf;border-color:#b8d4c1;color:#2b6952}.num{display:grid;place-items:center;min-width:25px;height:25px;border:1px solid #d4dfd6;border-radius:8px;background:white;font-weight:bold;flex:none}.active .num{background:var(--teal);color:white;border-color:var(--teal)}.mission-nav button:disabled{opacity:.64}.layout{display:grid;grid-template-columns:minmax(245px,.83fr) minmax(330px,1.3fr) minmax(315px,1.13fr);gap:11px;align-items:stretch}.card{border-radius:16px;border:1px solid var(--line);background:var(--paper);min-width:0;overflow:hidden}.pane{padding:14px;min-width:0}.pane-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}.tag{font-size:11px;color:#406c59;background:#e5eee1;border-radius:12px;padding:4px 8px;white-space:nowrap}.story h2{font-size:21px;line-height:1.2;letter-spacing:-.4px;margin:10px 0 5px}.story p{font-size:14px;line-height:1.5}.scene{position:relative;height:137px;background:linear-gradient(#d5e9e4 0 74%,#bfcfa5 74%);border:1px solid #d2e2d3;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 5px #fff8}.sun{position:absolute;top:13px;right:19px;width:35px;height:35px;background:#fbd586;border-radius:50%;box-shadow:0 0 0 7px #ffdfa66b}.cloud{position:absolute;top:16px;left:17px;background:#f7faf2;border-radius:30px;width:64px;height:17px;opacity:.9}.cloud:after{content:"";position:absolute;bottom:3px;left:13px;background:#f7faf2;border-radius:50%;width:25px;height:24px}.wheel{position:absolute;width:79px;height:79px;left:23px;bottom:27px;border:5px solid #d68164;border-radius:50%;background:repeating-conic-gradient(#b96154 0deg 3deg,transparent 3deg 60deg);box-shadow:inset 0 0 0 5px #f1b88b,0 3px 0 #9c6a55}.wheel:before{content:"";position:absolute;width:15px;height:15px;background:#e3ae50;border:3px solid #fff0c5;border-radius:50%;left:27px;top:27px}.wheel:after{content:"";position:absolute;top:35px;left:24px;width:28px;height:59px;background:#477f76;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%,45% 0);z-index:-1}.gondola{position:absolute;width:14px;height:13px;border-radius:4px;background:#f6c975;box-shadow:0 2px 0 #bc8b43;border:1px solid #bd8b55}.g1{left:56px;bottom:106px}.g2{left:90px;bottom:65px}.g3{left:22px;bottom:65px}.g4{left:56px;bottom:26px}.booth{position:absolute;right:20px;bottom:22px;width:92px;height:63px;background:#e5b681;border:2px solid #c58f6b;border-radius:6px 6px 8px 8px;box-shadow:0 5px 0 #8fa47f}.booth:before{content:"";position:absolute;top:-10px;left:-6px;right:-6px;height:19px;border-radius:7px 7px 5px 5px;background:repeating-linear-gradient(90deg,#c6745c 0 14px,#fff0cc 14px 28px);box-shadow:0 4px 0 #9e715c}.booth:after{content:"TICKETS";position:absolute;top:17px;left:10px;right:10px;text-align:center;background:#fff1d2;font-size:10px;font-weight:bold;letter-spacing:1px;padding:7px 0;border-radius:3px;color:#725b3e}.path{position:absolute;bottom:0;left:0;right:0;height:18px;background:#edd9b4;border-top:3px solid #b6c59b}.tree{position:absolute;width:25px;height:44px;border-radius:50%;background:#6c9f78;bottom:17px;left:48%;box-shadow:inset -4px -3px #548b63}.tree:after{content:"";position:absolute;width:5px;height:9px;background:#8a6d4e;bottom:-5px;left:10px}.task-list{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:7px;font-size:13px}.task-list li{display:grid;grid-template-columns:23px 1fr;align-items:start;gap:7px}.task-list li:before{content:attr(data-n);background:#e3eee2;color:#306d58;border-radius:6px;width:22px;height:22px;display:grid;place-items:center;font-weight:bold;font-size:12px}.expect{border-radius:10px;background:#fff2d3;color:#705c31;padding:9px 11px;font-size:12px;line-height:1.5}.dataset{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px}.file{font-family:monospace;font-size:12px;color:#3d6a56}
+.editor-pane{display:flex;flex-direction:column}.editorwrap{display:grid;grid-template-columns:38px 1fr;background:var(--editor);border-radius:11px;overflow:hidden;border:1px solid #365951;min-height:255px;flex:1}.lines{margin:0;overflow:hidden;padding:12px 7px;color:#81a198;font:13px/1.6 Consolas,monospace;text-align:right;user-select:none;background:#243f39;white-space:pre;max-height:350px}.code{border:none;outline:none!important;width:100%;min-width:0;resize:vertical;min-height:255px;max-height:350px;background:var(--editor);color:#e8f3df;margin:0;padding:12px 11px;font:13px/1.6 Consolas,"Courier New",monospace;tab-size:4;white-space:pre;overflow:auto;caret-color:#ffce84}.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 0}.run{background:#247b61;flex:1;min-width:100px}.stop{background:#a55a4c}.hintbox{background:#fff3d7;border:1px solid #e6d2a0;border-radius:9px;padding:11px;font-size:13px;margin-top:9px;white-space:pre-wrap}.feedback{border-radius:9px;background:#eff3e8;padding:10px;margin-top:9px;font-size:13px;min-height:43px;overflow-wrap:anywhere}.feedback.good{background:#dceee0;color:#1f6447}.feedback.bad{background:#fff0e1;color:#89482f}.feedback.wait{background:#eaf2f0;color:#375d58}.bottomrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}.bottomrow .muted{font-size:11px}.next{min-width:114px;background:#246f60}
+.out-pane{display:flex;flex-direction:column}.tabs{display:flex;gap:4px;border-bottom:1px solid #dbe3d6;margin:-1px 0 10px}.tab{flex:1;font-size:12px;min-height:34px;background:transparent;border-radius:7px 7px 0 0;color:var(--muted);padding:7px 3px;border:0}.tab.active{background:#e2eee0;color:var(--teal2);font-weight:bold;border-bottom:2px solid var(--teal)}.outbody{min-height:250px;max-height:430px;overflow:auto;scrollbar-width:thin}.waitbox{text-align:center;display:grid;place-content:center;min-height:180px;border:1px dashed #ccd9ca;border-radius:11px;background:#f6f9ef;padding:17px;color:#688171;gap:5px}.waitbox .big{font-size:30px}.tablewrap{overflow:auto;border:1px solid #d7e0d2;border-radius:9px;margin-bottom:10px}.output-table{border-collapse:collapse;width:100%;font-size:12px;text-align:left;background:white}.output-table th{background:#e7efe2;white-space:nowrap;color:#426a53;font-size:11px;font-weight:bold}.output-table td,.output-table th{padding:7px 9px;border-bottom:1px solid #e2e7df;white-space:nowrap}.output-table tr:last-child td{border:0}.outtitle{margin:8px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:5px}.outtitle b{font-size:13px}.chip{font-size:10px;border-radius:12px;background:#ecf0e7;color:#63766d;padding:3px 7px}.summarycards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stat{border:1px solid #d6e5d5;background:#edf5e9;border-radius:10px;padding:10px;min-width:0}.stat strong{display:block;font-size:23px;letter-spacing:-.6px;color:#286c51;overflow-wrap:anywhere}.stat small{color:#5d7968;font-size:11px}.stat.warn{background:#fff2d1;border-color:#ebd8a1}.barrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:11px;margin:5px 0}.track{grid-column:1/-1;height:8px;background:#e7eee4;border-radius:7px;overflow:hidden}.fill{height:100%;background:#539e83;border-radius:7px}.chart{max-width:100%;display:block;border:1px solid var(--line);border-radius:9px;margin:8px 0}.term{background:#1d3431;color:#e4efd9;padding:10px 11px;border-radius:9px;white-space:pre;overflow:auto;min-height:180px;max-height:395px;font:12px/1.6 Consolas,monospace;margin:0}.term-error{white-space:pre-wrap;color:#a44c3c;font-size:12px;margin:5px 0 0}.variable{display:flex;align-items:center;justify-content:space-between;padding:8px 7px;border-bottom:1px solid var(--line);gap:10px;font:12px monospace;overflow-wrap:anywhere}.variable span{font-family:"Trebuchet MS",Arial,sans-serif;color:#647c6c;font-size:10px}.variable b{font-weight:normal;color:#235a47;max-width:60%;text-align:right}.footer{margin-top:12px;color:#61756a;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.footer a{color:var(--teal2);text-decoration:none;font-weight:bold}.finish{margin:14px auto;max-width:850px;padding:24px;text-align:center}.finish h2{font-size:28px}.finish .bigscore{font-size:58px;line-height:1;font-weight:bold;color:var(--teal2);margin:13px 0}.finish .row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}.finish .stat strong{font-size:25px}.finish table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.finish td,.finish th{padding:10px;border-bottom:1px solid var(--line)}.finish .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px}.dash{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.report{display:none}.studentfield{margin-top:13px;display:flex;gap:7px;align-items:center;justify-content:center}.studentfield input{border:1px solid var(--line);border-radius:8px;padding:8px;width:200px;background:white}.hidden,[hidden]{display:none!important}
+@media(max-width:1100px){.shell{padding:13px}.layout{grid-template-columns:minmax(230px,.82fr) minmax(290px,1fr) minmax(265px,.9fr);gap:7px}.pane{padding:11px}.hero{margin-top:12px}.mission-nav button{gap:5px;padding:7px 5px}.mission-nav button.active{padding:6px 4px}.task-list{font-size:12px}.story h2{font-size:19px}.scene{height:115px}.wheel{transform:scale(.82);transform-origin:bottom left}.gondola{transform:scale(.85)}.g1{bottom:92px}.g2{left:81px;bottom:60px}.g3{bottom:60px}.booth{transform:scale(.85);transform-origin:bottom right}.toolbar button{padding:9px 10px;font-size:12px}}@media(max-width:850px){.layout{grid-template-columns:1fr 1fr}.story{grid-column:1/-1;display:grid;grid-template-columns:165px 1fr;gap:0 12px}.story .pane-head{grid-column:1/-1}.story .scene{grid-row:2/5;height:132px}.story .storymain{grid-column:2}.story .dataset{grid-column:1/-1}.mission-nav button{font-size:11px}.hero h2{font-size:22px}.task-list{margin:8px 0}.editorwrap{min-height:260px}.outbody{max-height:470px}.story .expect{margin-top:5px}}@media(max-width:650px){.shell{padding:11px}.topstats{width:100%;justify-content:space-between}.logo{width:35px;height:35px}.hero{padding:12px;grid-template-columns:1fr}.goalpill{justify-self:start;padding:5px 8px;font-size:11px}.hero h2{font-size:21px}.mission-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.mission-nav button{flex-direction:column;align-items:center;text-align:center;font-size:10px;line-height:1.2;min-height:59px;justify-content:center;padding:4px 2px}.mission-nav button.active{padding:3px 1px}.layout{grid-template-columns:1fr;gap:10px}.story{grid-column:auto;display:block}.story .scene{height:130px}.pane{padding:12px}.code{font-size:16px;min-height:240px}.lines{font-size:16px}.editorwrap{min-height:240px}.outbody{min-height:230px;max-height:none}.term{max-height:300px}.tabs .tab{min-height:44px}.toolbar button,.next{min-height:44px}.studentfield input{font-size:16px}.finish{padding:15px}.finish .row{gap:4px}.finish .stat strong{font-size:20px}.finish .stat{padding:6px}.finish .stat small{font-size:10px}.footer{line-height:1.4}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@page{size:A4;margin:12mm}@media print{body{background:white;color:black}.shell{display:none}.report{display:block;font:10pt/1.4 Arial;color:#222}.report table{width:100%;border-collapse:collapse;table-layout:fixed}.report td,.report th{padding:6px;border:1px solid #aaa;text-align:left;vertical-align:top;overflow-wrap:anywhere}.report pre{white-space:pre-wrap;font:8pt monospace}.report tr{break-inside:avoid}.report thead{display:table-header-group}}
+
+/* Variable Explorer: compact typed rows and a dedicated expanded value viewer. */
+.var-explorer{border:1px solid #d7e0d2;border-radius:11px;background:white;overflow:hidden}
+.var-scroll{max-height:420px;overflow:auto}
+.var-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:12px}
+.var-table col:nth-child(1){width:28%}.var-table col:nth-child(2){width:26%}.var-table col:nth-child(3){width:46%}
+.var-table th{padding:10px 9px;background:#e9eee6;color:#496658;border-bottom:1px solid #d7e0d2;position:sticky;top:0;z-index:1;font-size:11px;font-weight:bold}
+.var-table th+th,.var-table td+td{border-left:1px solid #e2e8de}
+.var-table td{padding:9px 8px;vertical-align:middle;border-bottom:1px solid #e3e9df;min-width:0;height:43px}
+.var-table tr:last-child td{border-bottom:0}.var-table tbody tr:hover{background:#f4f8ef}
+.var-table tbody tr{cursor:default}.var-table tbody tr:focus-within{background:#f4f8ef}
+.var-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Consolas,monospace;font-weight:bold;color:#256d58}
+.var-type{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;white-space:nowrap;padding:3px 6px;border-radius:6px;background:#e7efe3;color:#456b57;font:11px Consolas,monospace}
+.var-value{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.var-preview{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px Consolas,monospace;color:#293f36}
+.var-open{display:grid;place-items:center;flex:none;min-height:28px;min-width:28px;padding:3px 5px;border-radius:6px;background:#f3f7ef;color:#26745f;border:1px solid #dce6d9;font-size:14px;line-height:1;font-weight:bold}
+.var-open:hover{background:#e3efe0}.var-note{font-size:11px;color:#63796b;margin:8px 0 0}
+.var-dialog{width:min(860px,calc(100vw - 28px));max-width:none;max-height:min(84vh,740px);border:1px solid #bdcfc0;border-radius:17px;background:var(--paper);color:var(--ink);padding:0;box-shadow:0 24px 75px #213e3950;overflow:hidden}
+.var-dialog::backdrop{background:#172f2c88;backdrop-filter:blur(2px)}
+.var-dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);background:#f3f6ed}
+.var-dialog-title{min-width:0}.var-dialog-head h2{font:700 18px Consolas,monospace;overflow-wrap:anywhere}.var-dialog-head .var-type{margin-top:5px;font-size:12px}
+.var-dialog-body{padding:16px 18px;max-height:min(68vh,588px);overflow:auto;overscroll-behavior:contain}
+.var-dialog-meta{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5}
+.var-full-text{margin:0;background:#f6f8f1;border:1px solid #dbe4d6;border-radius:10px;padding:13px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,monospace;user-select:text;min-height:60px}
+.var-detail-wrap{overflow:auto;max-height:52vh;border:1px solid #d7e0d2;border-radius:10px;background:white}
+.var-detail-table{border-collapse:collapse;width:100%;font:13px/1.45 Consolas,monospace;text-align:left}
+.var-detail-table th{background:#e7efe2;color:#426a53;position:sticky;top:0;z-index:1;white-space:nowrap;font-size:12px}
+.var-detail-table th,.var-detail-table td{padding:9px 11px;border-bottom:1px solid #e2e8de;border-right:1px solid #e2e8de;vertical-align:top;overflow-wrap:anywhere;min-width:90px;max-width:420px}
+.var-detail-table td:first-child,.var-detail-table th:first-child{min-width:58px;background:#f2f6ee;color:#5d7765}
+.var-detail-table tr:last-child td{border-bottom:0}.var-detail-table th:last-child,.var-detail-table td:last-child{border-right:0}
+@media(max-width:650px){.var-dialog{width:calc(100vw - 16px);max-height:88vh;border-radius:13px}.var-dialog-head{padding:12px}.var-dialog-body{padding:12px;max-height:72vh}.var-table td{padding:8px 5px}.var-table th{padding:9px 6px}.var-open{min-width:34px;min-height:38px}.var-preview{font-size:12px}.var-full-text{font-size:13px}}
+@media print{.var-dialog{display:none!important}}
+
+/* Drag-to-resize workspace panels. Desktop layouts use two accessible splitters. */
+.pane-divider{display:none}
+@media(min-width:851px){
+  #workspace.layout{
+    --splitter-width:14px;
+    display:grid;
+    gap:0;
+    grid-template-columns:minmax(0,var(--question-width,.83fr)) var(--splitter-width)
+                          minmax(0,var(--editor-width,1.3fr)) var(--splitter-width)
+                          minmax(0,var(--output-width,1.13fr));
+    min-width:0;
+  }
+  .pane-divider{display:grid;place-items:center;align-self:stretch;min-width:0;min-height:40px;
+    outline:none;border-radius:7px;cursor:col-resize;touch-action:none;user-select:none;position:relative;
+    background:transparent;transition:background .12s ease}
+  .pane-divider::before{content:"";width:4px;height:36px;border-radius:5px;background:#9cb3a6;
+    box-shadow:0 0 0 2px #e8eee7;transition:background .12s ease,height .12s ease}
+  .pane-divider:hover,.pane-divider:focus-visible,.pane-divider.dragging{background:#d8e8da}
+  .pane-divider:hover::before,.pane-divider:focus-visible::before,.pane-divider.dragging::before{
+    background:#277b69;height:48px}
+  .pane-divider:focus-visible{outline:2px solid #277b69;outline-offset:-2px}
+  #workspace.resizing,#workspace.resizing *{cursor:col-resize!important;user-select:none!important}
+  #workspace .card{min-width:0}
+  #workspace .out-pane .pane-head,#workspace .editor-pane .pane-head{flex-wrap:wrap}
+  #workspace .story .pane-head{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.pane-divider,.pane-divider::before{transition:none}}
+@media print{.pane-divider{display:none!important}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div><div class="wordmark">BUILD A CODE</div><h1>Python Mission Studio <span style="display:inline-block;font-size:11px;letter-spacing:.4px;background:#e8d7a8;color:#70592e;border-radius:8px;padding:5px 8px;vertical-align:middle">PRACTICE</span></h1></div></div><div class="topstats"><div class="status"><span class="dot" id="engineDot"></span><span id="engineStatus">Python 3.12 · not loaded</span></div><button class="secondary small" id="checkPython" title="Check the Python runtime without running a mission">Check Python</button><div class="score" id="topScore">0 / 5 completed</div></div></header>
+<section class="hero"><div><h2>Carnival Countdown</h2><p>Solve five carnival missions using Pandas. Try the template first, then open the model answer whenever you need help.</p></div><div class="goalpill">🎟 &nbsp; Goal: G$1,600</div></section>
+<nav class="mission-nav" id="nav" aria-label="Missions"></nav>
+<div id="workspace" class="layout">
+<section class="card pane story" id="questionPane"><div class="pane-head"><span class="tag" id="concept"></span><span class="muted" id="missionIndex"></span></div>
+<div class="scene" aria-label="Carnival illustration"><span class="sun"></span><span class="cloud"></span><span class="wheel"></span><span class="gondola g1"></span><span class="gondola g2"></span><span class="gondola g3"></span><span class="gondola g4"></span><span class="tree"></span><span class="booth"></span><span class="path"></span></div>
+<div class="storymain"><h2 id="title"></h2><p id="story"></p><ul class="task-list" id="tasks"></ul><div class="expect"><b>Mission target</b><br><span id="target"></span></div></div>
+<div class="dataset"><div><div class="muted">Dataset · 5 attractions</div><span class="file">carnival.csv</span></div><button class="secondary small" id="csv">Download ↓</button></div></section>
+<div class="pane-divider" id="splitQuestionEditor" role="separator" aria-orientation="vertical" aria-label="Resize question and Python editor panels" aria-controls="questionPane editorPane" aria-valuemin="0" aria-valuemax="100" aria-valuenow="39" tabindex="0" title="Drag to resize question and editor · Double-click to reset"></div>
+<section class="card pane editor-pane" id="editorPane"><div class="pane-head"><h3>Python editor <span class="chip" id="codeMode">Template</span></h3><button class="secondary small" id="download">Save .py ↓</button></div><div class="editorwrap"><pre class="lines" id="lines"></pre><textarea id="code" class="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Python script editor" maxlength="20000"></textarea></div>
+<div class="toolbar"><button class="run" id="run">▶ Run code</button><button class="stop" id="stop" hidden>Stop</button><button class="secondary" id="hint">Hint</button><button class="secondary" id="reset">Show answer</button><button class="secondary" id="blank">Reset template</button></div>
+<div class="hintbox" id="hintbox" hidden></div><div class="feedback" id="feedback" role="status">Complete the template, then run your code. Use Show answer if you get stuck.</div>
+<details id="runtimeDetails" hidden style="margin-top:8px;border:1px solid #dce3d6;border-radius:9px;padding:8px 10px;font-size:12px;background:#f7f9ef"><summary style="cursor:pointer;font-weight:bold">Python engine details</summary><pre id="runtimeLog" style="font:11px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0"></pre></details><div class="bottomrow"><span class="muted" id="attempt">0 runs · Ctrl + Enter to run</span><button class="next" id="next" disabled>Next mission →</button></div></section>
+<div class="pane-divider" id="splitEditorOutput" role="separator" aria-orientation="vertical" aria-label="Resize Python editor and live output panels" aria-controls="editorPane outputPane" aria-valuemin="0" aria-valuemax="100" aria-valuenow="54" tabindex="0" title="Drag to resize editor and live output · Double-click to reset"></div>
+<section class="card pane out-pane" id="outputPane"><div class="pane-head"><h3>Live output</h3><span class="tag" id="outputTag">Waiting for code</span></div>
+<div class="tabs" role="tablist" aria-label="Output views"><button class="tab active" data-tab="visual">Visual</button><button class="tab" data-tab="terminal">Terminal</button><button class="tab" data-tab="variables">Variables</button><button class="tab" data-tab="data">CSV</button></div>
+<div class="outbody" id="outbody"></div><p class="muted" style="margin-top:8px">Results are generated by your Python code; a failed run may still show partial output.</p></section>
+</div>
+<section class="card finish" id="finish" hidden></section>
+<footer class="footer"><span>Practice edition · Model answers are available to everyone. Progress lasts in this tab.</span><a href="https://buildagenius.com/fun.html">← Back to dashboard</a></footer>
+</main><dialog class="var-dialog" id="variableDialog" aria-labelledby="variableDialogName"><div class="var-dialog-head"><div class="var-dialog-title"><h2 id="variableDialogName">Variable value</h2><span class="var-type" id="variableDialogType"></span></div><button class="secondary" id="variableDialogClose" type="button" aria-label="Close variable viewer">Close ×</button></div><div class="var-dialog-body" id="variableDialogBody"></div></dialog><div class="report" id="report"></div>
+<script>
+const HARNESS = "\"\"\"Shared mission validation and display extraction for browser/local Python.\"\"\"\nimport json, io, os, tempfile, contextlib, traceback, base64\nimport pandas as pd\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\n\nCSV = \"\"\"Attraction,Type,Price,Tickets,Target\nSky Wheel,Ride,5,80,100\nRing Toss,Game,3,120,100\nDino Maze,Ride,4,50,80\nMagic Show,Show,6,40,60\nBalloon Pop,Game,2,150,120\n\"\"\"\nPROBE = \"\"\"Attraction,Type,Price,Tickets,Target\nSky Wheel,Ride,4,70,100\nRing Toss,Game,4,90,100\nDino Maze,Ride,5,60,80\nMagic Show,Show,6,30,60\nBalloon Pop,Game,2,150,120\n\"\"\"\n\nclass LimitedOutput(io.StringIO):\n    def write(self, value):\n        if self.tell() > 24000:\n            raise RuntimeError(\"Too much printed output. Try displaying a smaller table.\")\n        return super().write(value[:24000])\n\ndef frame_ok(obj, wanted, cols=None):\n    if not isinstance(obj, pd.DataFrame):\n        return False\n    cols = cols or list(wanted.columns)\n    if not set(cols).issubset(obj.columns):\n        return False\n    try:\n        pd.testing.assert_frame_equal(obj[cols].reset_index(drop=True), wanted[cols].reset_index(drop=True), check_dtype=False)\n        return True\n    except AssertionError:\n        return False\n\ndef number_ok(value, target):\n    try: return not isinstance(value, bool) and bool(abs(float(value) - float(target)) < 1e-8)\n    except Exception: return False\n\ndef figure_info(figs, rank):\n    if not figs: return False\n    for fig in figs:\n        for ax in fig.axes:\n            labels = [t.get_text() for t in ax.get_xticklabels()]\n            for series in ax.containers:\n                try:\n                    heights = [b.get_height() for b in series]\n                    expected = rank[\"Revenue\"].tolist()\n                    if labels == rank[\"Attraction\"].tolist() and len(heights)==len(expected) and all(number_ok(a,b) for a,b in zip(heights,expected)):\n                        return True\n                except Exception:\n                    pass\n    return False\n\ndef validate(m, env, original, output, figures):\n    df=env.get(\"df\")\n    if m == 0:\n        if not frame_ok(df,original): return \"Load the complete CSV into df.\"\n        if not frame_ok(env.get(\"preview\"),original.head(3)): return \"Store the first three rows in preview.\"\n        guide=env.get(\"guide\")\n        if not frame_ok(guide, original[[\"Attraction\",\"Price\"]]) or list(guide.columns)!=[\"Attraction\",\"Price\"]:\n            return \"Your guide should contain just Attraction and Price for all five attractions.\"\n    elif m == 1:\n        games=original[original[\"Type\"]==\"Game\"]\n        affordable=games[games[\"Price\"]<=3]\n        if not frame_ok(env.get(\"games\"),games): return \"Filter all Game attractions into games.\"\n        if not frame_ok(env.get(\"affordable\"),affordable,[\"Attraction\",\"Price\"]): return \"Filter those games for prices of G$3 or less and store the result in affordable.\"\n    elif m == 2:\n        popular=original.sort_values(\"Tickets\",ascending=False)\n        original[\"Revenue\"]=original[\"Price\"]*original[\"Tickets\"]\n        if not frame_ok(env.get(\"popular\"),popular,[\"Attraction\",\"Tickets\"]): return \"Sort by Tickets, highest first, and store the result in popular.\"\n        if not frame_ok(df,original): return \"Create Revenue by multiplying Price and Tickets for every row.\"\n        if not number_ok(env.get(\"total\"),original[\"Revenue\"].sum()): return \"Add up the Revenue column and store the result in total.\"\n    elif m == 3:\n        original.loc[original[\"Attraction\"]==\"Sky Wheel\",\"Tickets\"] += 20\n        original[\"Revenue\"]=original[\"Price\"]*original[\"Tickets\"]\n        if not frame_ok(df,original): return \"Add 20 tickets only to Sky Wheel, then recalculate Revenue for all attractions.\"\n        total=original[\"Revenue\"].sum()\n        if not number_ok(env.get(\"total\"),total): return \"Recalculate the total revenue after the event.\"\n        message=\"target reached\" if total>=1600 else \"still needed\"\n        if message not in output.lower(): return 'Use if-else to print \"Target reached!\" or \"Still needed: ...\" depending on the total.'\n        if total<1600 and str(1600-total) not in output: return \"Print the amount still needed to reach G$1600.\"\n    elif m == 4:\n        original.loc[original[\"Attraction\"]==\"Sky Wheel\",\"Tickets\"] += 20\n        original[\"Revenue\"]=original[\"Price\"]*original[\"Tickets\"]\n        rank=original.sort_values(\"Revenue\",ascending=False)\n        if not frame_ok(env.get(\"ranking\"),rank,[\"Attraction\",\"Revenue\"]): return \"Sort the updated revenue data from highest to lowest into ranking.\"\n        if not number_ok(env.get(\"total\"),original[\"Revenue\"].sum()): return \"Store the final total revenue in total.\"\n        if not number_ok(env.get(\"highest\"),original[\"Revenue\"].max()): return \"Find the highest attraction revenue and store it in highest.\"\n        if not figure_info(figures,rank): return \"Create a bar chart of Attraction versus Revenue using the sorted ranking.\"\n        if not any(ax.get_title() and ax.get_ylabel() for f in figures for ax in f.axes):\n            return \"Add a chart title and label the revenue axis.\"\n    else: return \"Unknown mission.\"\n    if not output.strip(): return \"Use print() to display your work in the terminal.\"\n    return None\n\ndef inspect_table(value, max_rows=100, max_cols=24):\n    small=value.iloc[:max_rows,:max_cols]\n    data=json.loads(small.to_json(orient=\"split\",date_format=\"iso\"))\n    # Keep inspection payloads bounded, while retaining complete carnival tables.\n    cell_limited=False\n    for row in data[\"data\"]:\n        for i,cell in enumerate(row):\n            if isinstance(cell,str) and len(cell)>4000:\n                row[i]=cell[:4000]+\"\u2026\"\n                cell_limited=True\n    return {\"kind\":\"table\",\"columns\":[str(c) for c in data[\"columns\"]],\n            \"rows\":data[\"data\"],\"index\":[str(i) for i in data[\"index\"]],\n            \"shape\":[int(n) for n in value.shape],\n            \"limited\":len(small)<len(value) or small.shape[1]<value.shape[1] or cell_limited,\n            \"cell_limited\":cell_limited}\n\ndef inspect_text(value, text=None):\n    if text is None: text=repr(value)\n    limit=30000\n    return {\"kind\":\"text\",\"text\":text[:limit],\"limited\":len(text)>limit,\"length\":len(text)}\n\ndef collect(env):\n    frames={}\n    variables=[]\n    for name,v in list(env.items()):\n        if name.startswith(\"_\") or name in (\"pd\",\"plt\",\"matplotlib\"): continue\n        if len(variables)>=45: break\n        if isinstance(v,pd.DataFrame):\n            try:\n                # Keep the existing compact Visual tab; supply a larger view separately.\n                mini=inspect_table(v,max_rows=25,max_cols=12)\n                frames[name]={\"columns\":mini[\"columns\"],\"rows\":mini[\"rows\"],\"shape\":mini[\"shape\"]}\n                variables.append({\"name\":name,\"type\":\"DataFrame\",\n                                  \"value\":f\"{v.shape[0]} rows \u00d7 {v.shape[1]} columns\",\n                                  \"detail\":inspect_table(v)})\n            except Exception: pass\n        elif isinstance(v,pd.Series):\n            try:\n                title=str(v.name) if v.name is not None else \"Value\"\n                variables.append({\"name\":name,\"type\":\"Series\",\"value\":f\"{len(v)} values\",\n                                  \"detail\":inspect_table(v.to_frame(name=title))})\n            except Exception: pass\n        elif isinstance(v,(str,int,float,bool,complex)) or v is None:\n            try:\n                text=repr(v) if isinstance(v,str) else str(v)\n                variables.append({\"name\":name,\"type\":type(v).__name__,\"value\":text[:140]+(\"\u2026\" if len(text)>140 else \"\"),\n                                  \"detail\":inspect_text(v, v if isinstance(v,str) else text)})\n            except Exception: pass\n        elif isinstance(v,(list,tuple,dict,set,frozenset)):\n            try:\n                import pprint\n                text=repr(v)\n                full=pprint.pformat(v,width=100,sort_dicts=False)\n                variables.append({\"name\":name,\"type\":type(v).__name__,\"value\":text[:140]+(\"\u2026\" if len(text)>140 else \"\"),\n                                  \"detail\":inspect_text(v,full)})\n            except Exception: pass\n        elif hasattr(v,\"item\") and getattr(v,\"ndim\",None)==0:\n            try:\n                text=str(v.item())\n                variables.append({\"name\":name,\"type\":type(v).__name__,\"value\":text[:140]+(\"\u2026\" if len(text)>140 else \"\"),\n                                  \"detail\":inspect_text(v,text)})\n            except Exception: pass\n    return frames,variables\n\n\ndef run_once(code,mission,csv,display=True):\n    output=LimitedOutput()\n    env={\"__name__\":\"__main__\"}\n    old=os.getcwd()\n    figures=[]\n    old_show=plt.show\n    def show(*args,**kwargs):\n        figures.extend([plt.figure(n) for n in plt.get_fignums() if plt.figure(n) not in figures])\n    try:\n        # Return to the previous working directory before TemporaryDirectory\n        # removes the CSV folder. Emscripten/Pyodide rejects deleting cwd.\n        with tempfile.TemporaryDirectory() as d, contextlib.chdir(d):\n            with open(\"carnival.csv\",\"w\",encoding=\"utf-8\") as f:f.write(csv)\n            original=pd.read_csv(\"carnival.csv\")\n            plt.close(\"all\");plt.show=show\n            error=None\n            try:\n                with contextlib.redirect_stdout(output),contextlib.redirect_stderr(output):\n                    # In downloaded-file compatibility mode, avoid accidental long Python loops.\n                    # This is a learning safeguard, not a security sandbox.\n                    if globals().get(\"__direct_file_mode\", False):\n                        import sys, time\n                        deadline=time.monotonic()+5\n                        steps=0\n                        def trace_student(frame,event,arg):\n                            nonlocal steps\n                            if frame.f_code.co_filename!=\"student.py\":\n                                return None\n                            if event==\"line\":\n                                steps+=1\n                                if steps>100000 or time.monotonic()>deadline:\n                                    raise RuntimeError(\"Code took too long in browser compatibility mode.\")\n                            return trace_student\n                        previous_trace=sys.gettrace()\n                        sys.settrace(trace_student)\n                        try:\n                            exec(compile(code,\"student.py\",\"exec\"),env)\n                        finally:\n                            sys.settrace(previous_trace)\n                    else:\n                        exec(compile(code,\"student.py\",\"exec\"),env)\n            except BaseException as e:\n                error=\"\".join(traceback.format_exception_only(type(e),e)).strip()\n                tb=traceback.extract_tb(e.__traceback__)\n                for line in reversed(tb):\n                    if line.filename==\"student.py\":\n                        error=f\"Line {line.lineno}: {error}\"\n                        break\n            figures.extend([plt.figure(n) for n in plt.get_fignums() if plt.figure(n) not in figures])\n            feedback=\"Your code ran, but needs a correction.\"\n            passed=False\n            if error is None:\n                problem=validate(mission,env,original.copy(),output.getvalue(),figures)\n                passed=problem is None\n                feedback=problem or \"Mission complete! Your code meets the goal.\"\n            else: feedback=error\n            if not display: return {\"passed\":passed,\"feedback\":feedback}\n            frames,variables=collect(env)\n            chart=None\n            if figures:\n                try:\n                    image=io.BytesIO()\n                    figures[-1].savefig(image,format=\"png\",dpi=100,bbox_inches=\"tight\")\n                    chart=\"data:image/png;base64,\"+base64.b64encode(image.getvalue()).decode()\n                except Exception: pass\n            return {\"passed\":passed,\"error\":error,\"feedback\":feedback,\"stdout\":output.getvalue()[:24000],\"frames\":frames,\"variables\":variables,\"chart\":chart}\n    finally:\n        plt.show=old_show;plt.close(\"all\");os.chdir(old)\n\ndef run_mission(code, mission):\n    if len(code)>20000: return {\"passed\":False,\"error\":\"Code is too long.\",\"feedback\":\"Use less than 20,000 characters.\",\"stdout\":\"\",\"frames\":{},\"variables\":[],\"chart\":None}\n    result=run_once(code,mission,CSV,True)\n    if result[\"passed\"]:\n        probe=run_once(code,mission,PROBE,False)\n        if not probe[\"passed\"]:\n            result[\"passed\"]=False\n            result[\"feedback\"]=\"It works on today's data, but not on changed data. Use Pandas operations on the CSV instead of fixed answers. \"+probe[\"feedback\"]\n    return result\n\n";
+const DATA = "Attraction,Type,Price,Tickets,Target\nSky Wheel,Ride,5,80,100\nRing Toss,Game,3,120,100\nDino Maze,Ride,4,50,80\nMagic Show,Show,6,40,60\nBalloon Pop,Game,2,150,120\n";
+const base = 'import pandas as pd\n\ndata_file = ""\ndf = pd.read_csv(data_file)\n\n';
+const event = 'df.loc[df["Attraction"] == "Sky Wheel", "Tickets"] += 20\n';
+const missions=[
+{short:"Open",title:"The Carnival Opens",skill:"CSV & columns",story:"The gates are opening! The manager needs a quick view of the attractions and an easy-to-read ticket price guide.",tasks:["Fill in the CSV filename and load it into df.","Store the first 3 rows in preview.","Store Attraction and Price in guide; print both tables."],target:"A 3-row preview and a 5-row, 2-column price guide.",hint:'Use pd.read_csv(data_file), df.head(3), then select two columns with df[["Attraction", "Price"]]. Assign the results to the requested variables.',starter:'import pandas as pd\n\ndata_file = ""\n# TODO: load the CSV into df\n\n# TODO: create preview and guide\n\n# TODO: print both tables\n',frames:["preview","guide"]},
+{short:"Find a game",title:"Find a Game",skill:"Filtering rows",story:"A visitor only has G$3 and wants to play a game. Help them find attractions they can afford.",tasks:["Fill in the CSV filename first. Set games to the rows whose Type is Game.","From games, filter Price at most budget into affordable.","Print Attraction and Price for the affordable games."],target:"Ring Toss (G$3) and Balloon Pop (G$2) — no rides or shows.",hint:'Use df[df["Type"] == "Game"], then games[games["Price"] <= budget]. Display columns with double brackets.',starter:base+'budget = 3\n\n# TODO: filter into games\n\n# TODO: filter affordable from games\n\n# TODO: print the names and prices\n',frames:["affordable"]},
+{short:"Revenue",title:"The Money Makers",skill:"Sort & calculate",story:"It is time for the afternoon financial check. The manager needs a popularity ranking and the current revenue total.",tasks:["Fill in the CSV filename first. Sort by Tickets, highest first, into popular.","Add a Revenue column to df (Price × Tickets).","Calculate total from Revenue; print the leaderboard and total."],target:"Balloon Pop leads ticket sales. Total revenue: G$1,500.",hint:'Use df.sort_values(by="Tickets", ascending=False). Multiply df["Price"] by df["Tickets"], store it in df["Revenue"], and use .sum().',starter:base+'# TODO: popularity leaderboard\n\n# TODO: calculate Revenue column\n\n# TODO: total revenue and print results\n',frames:["popular","df"]},
+{short:"School visit",title:"Surprise School Visit",skill:"Update & if-else",story:"A school group arrives unexpectedly. Twenty students buy a Sky Wheel ticket each. Update the system and check the G$1,600 goal.",tasks:["Fill in the CSV filename first. Add extra_tickets to Sky Wheel only, using loc.","Recalculate Revenue and total.","Print the updated table. Use if-else to print “Target reached!” or “Still needed: ...”."],target:"Sky Wheel has 100 tickets; revenue becomes G$1,600.",hint:'Use df.loc[df["Attraction"] == name, "Tickets"] += extra_tickets. Recalculate revenue, then use if total >= goal: / else: with a print in each branch.',starter:base+'name = "Sky Wheel"\nextra_tickets = 20\ngoal = 1600\n\n# TODO: update only Sky Wheel\n\n# TODO: Revenue and total\n\n# TODO: print the updated table and check goal\n',frames:["df"]},
+{short:"Grand final",title:"The Grand Finale",skill:"Chart & statistics",story:"Closing time! The school visit has been recorded. Prepare the final performance report and chart for the carnival owner.",tasks:["Fill in the CSV filename first. Calculate Revenue, total and highest (max).","Sort Revenue from highest to lowest into ranking; print the report.","Plot ranking as a bar chart of Attraction vs Revenue. Add a title and y-axis label; call plt.show()."],target:"G$1,600 in total; Sky Wheel leads with G$500. Your own chart is displayed.",hint:'Use .sum(), .max(), .sort_values(by="Revenue", ascending=False). Try ranking.plot(kind="bar", x="Attraction", y="Revenue"), plt.title(), plt.ylabel(), plt.tight_layout(), plt.show().',starter:'import matplotlib.pyplot as plt\n'+base+'# The school visit is already recorded.\n'+event+'\n# TODO: Revenue, total and highest\n\n# TODO: sorted ranking and report\n\n# TODO: draw your bar chart\n',frames:["ranking"]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+const modelAnswers=["import pandas as pd\ndata_file = \"carnival.csv\"\ndf = pd.read_csv(data_file)\npreview = df.head(3)\nguide = df[[\"Attraction\", \"Price\"]]\nprint(preview)\nprint(guide)\n", "import pandas as pd\ndata_file = \"carnival.csv\"\ndf = pd.read_csv(data_file)\nbudget = 3\ngames = df[df[\"Type\"] == \"Game\"]\naffordable = games[games[\"Price\"] <= budget]\nprint(affordable[[\"Attraction\", \"Price\"]])\n", "import pandas as pd\ndata_file = \"carnival.csv\"\ndf = pd.read_csv(data_file)\npopular = df.sort_values(by=\"Tickets\", ascending=False)\ndf[\"Revenue\"] = df[\"Price\"] * df[\"Tickets\"]\ntotal = df[\"Revenue\"].sum()\nprint(popular[[\"Attraction\", \"Tickets\"]])\nprint(total)\n", "import pandas as pd\ndata_file = \"carnival.csv\"\ndf = pd.read_csv(data_file)\nname = \"Sky Wheel\"\nextra_tickets = 20\ngoal = 1600\ndf.loc[df[\"Attraction\"] == name, \"Tickets\"] += extra_tickets\ndf[\"Revenue\"] = df[\"Price\"] * df[\"Tickets\"]\ntotal = df[\"Revenue\"].sum()\nprint(df[[\"Attraction\", \"Tickets\", \"Revenue\"]])\nprint(total)\nif total >= goal:\n    print(\"Target reached!\")\nelse:\n    print(f\"Still needed: {goal-total}\")\n", "import pandas as pd\nimport matplotlib.pyplot as plt\ndata_file = \"carnival.csv\"\ndf = pd.read_csv(data_file)\ndf.loc[df[\"Attraction\"] == \"Sky Wheel\", \"Tickets\"] += 20\ndf[\"Revenue\"] = df[\"Price\"] * df[\"Tickets\"]\ntotal = df[\"Revenue\"].sum()\nhighest = df[\"Revenue\"].max()\nranking = df.sort_values(by=\"Revenue\", ascending=False)\nprint(ranking[[\"Attraction\", \"Revenue\"]])\nprint(total, highest)\nranking.plot(kind=\"bar\", x=\"Attraction\", y=\"Revenue\", color=\"seagreen\")\nplt.title(\"Carnival revenue by attraction\")\nplt.ylabel(\"Revenue (G$)\")\nplt.tight_layout()\nplt.show()\n"];
+missions.forEach((m,i)=>m.solution=modelAnswers[i]);
+let state=missions.map(m=>({code:m.starter,draft:m.starter,answerMode:false,draftResult:null,draftNotice:null,draftKind:"",attempts:[],hasHint:false,complete:false,result:null,notice:"Complete the template, then run your code. Use Show answer if you get stuck.",kind:""}));
+let index=0,tab="visual",running=null,worker=null,workerWait=null,requestNo=0,aborter=null,engineReady=false,workerUrl=null,workerVersions=null,directPy=null,directPromise=null,directVersions=null;
+const local=false; // Local launcher changes this to true when serving.
+const PYODIDE_VERSION="0.27.7";
+const CDN_INDEX="https://cdn.jsdelivr.net/pyodide/v"+PYODIDE_VERSION+"/full/";
+const runtimeIndex=(!local && location.protocol!=="file:" && new URLSearchParams(location.search).get("runtime")==="selfhost")?new URL("./pyodide/",location.href).href:CDN_INDEX;
+const versionCheckCode='import sys, json, pandas as pd, matplotlib\nassert sys.version_info[:2] == (3,12), "Expected Python 3.12"\nassert pd.__version__ == "2.2.3", "Expected Pandas 2.2.3"\nassert matplotlib.__version__ == "3.8.4", "Expected Matplotlib 3.8.4"\nassert int(pd.Series([2,3]).sum()) == 5\njson.dumps({"python":sys.version.split()[0],"pandas":pd.__version__,"matplotlib":matplotlib.__version__})';
+function runtimeLog(text){$("runtimeDetails").hidden=false;$("runtimeLog").textContent=text;}
+function versionsText(v,mode){return [mode,"Python "+v.python,"Pandas "+v.pandas,"Matplotlib "+v.matplotlib].join("\n");}
+function showVersions(v,mode){engine("Python "+v.python+" · ready","ready");runtimeLog(versionsText(v,mode));}
+const s=()=>state[index],m=()=>missions[index];
+function engine(text,kind=""){ $("engineStatus").textContent=text;$("engineDot").className="dot "+kind; }
+if(local)engine("Local Python ready","ready");
+function metrics(){return {completed:state.filter(x=>x.complete).length,points:state.filter(x=>x.attempts[0]?.passed&&!x.attempts[0].hint).length,first:state.filter(x=>x.attempts[0]?.passed).length,hints:state.filter(x=>x.hasHint).length,runs:state.reduce((a,x)=>a+x.attempts.length,0)}}
+function nav(){let v=metrics();$("topScore").textContent=v.completed+" / "+missions.length+" completed";$("nav").innerHTML=missions.map((x,i)=>`<button data-i="${i}" class="${i===index?'active ':''}${state[i].complete?'done':''}" ${running?'disabled':''}><span class="num">${state[i].complete?'✓':i+1}</span><span>${esc(x.short)}</span></button>`).join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(running)return;index=Number(b.dataset.i);tab="visual";render()});}
+function lines(){const count=Math.max(12,$("code").value.split("\n").length+1);$("lines").textContent=Array.from({length:count},(_,i)=>i+1).join("\n");$("lines").scrollTop=$("code").scrollTop}
+function setFeedback(text,kind=""){$("feedback").textContent=text;$("feedback").className="feedback "+kind;s().notice=text;s().kind=kind}
+function render(){
+ $("concept").textContent=m().skill;$("missionIndex").textContent="Mission "+(index+1)+" of 5";$("title").textContent=m().title;$("story").textContent=m().story;
+ $("tasks").innerHTML=m().tasks.map((t,i)=>`<li data-n="${i+1}">${esc(t)}</li>`).join("");$("target").textContent=m().target;
+ $("code").value=s().code;lines();$("hintbox").hidden=!s().hasHint;$("hintbox").textContent=m().hint;
+ $("feedback").textContent=s().notice;$("feedback").className="feedback "+s().kind;
+ $("next").disabled=!!running;$("next").textContent=index===4?"Mission summary →":"Next mission →";controls();nav();showOutput();}
+function controls(){const busy=!!running;$("code").readOnly=busy;$("run").disabled=busy;$("checkPython").disabled=busy;$("stop").hidden=!busy;$("reset").disabled=busy;$("reset").textContent=s().answerMode?"Back to my code":"Show answer";$("reset").setAttribute("aria-pressed",String(s().answerMode));$("codeMode").textContent=s().answerMode?"Model answer":"Your code";$("blank").disabled=busy;$("hint").disabled=busy;$("next").disabled=busy;$("attempt").textContent=s().attempts.length+" run"+(s().attempts.length===1?"":"s")+(s().hasHint?" · Hint opened":"")+" · Ctrl + Enter to run"}
+function table(frame,name){if(!frame)return "";return `<div class="outtitle"><b>${esc(name)}</b><span class="chip">${frame.shape[0]} rows · ${frame.shape[1]} cols</span></div><div class="tablewrap"><table class="output-table"><thead><tr>${frame.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${frame.rows.map(row=>`<tr>${row.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;}
+function stat(label,value,warn=false){return `<div class="stat ${warn?'warn':''}"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`}
+function bars(frame,x,y){if(!frame)return "";let xi=frame.columns.indexOf(x),yi=frame.columns.indexOf(y);if(xi<0||yi<0)return "";let values=frame.rows.filter(r=>Number.isFinite(Number(r[yi])));let max=Math.max(1,...values.map(r=>Math.abs(Number(r[yi]))));return `<div class="outtitle"><b>${esc(y)} by attraction</b></div>`+values.map(r=>`<div class="barrow"><span>${esc(r[xi])}</span><b>${esc(y==="Revenue"?"G$"+r[yi]:r[yi])}</b><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,Number(r[yi])/max*100))}%"></div></div></div>`).join("")}
+function val(result,name){return result.variables.find(v=>v.name===name)?.value}
+function visual(r){if(!r)return '<div class="waitbox"><span class="big">🎡</span><b>Your code brings the carnival to life.</b><span class="muted">Run Python to see real tables, statistics and charts here.</span></div>';let h="";
+ let total=val(r,"total"),highest=val(r,"highest");
+ if(total!==undefined){h+='<div class="summarycards">'+stat("Revenue total","G$"+total)+stat(index===4?"Highest revenue":"Goal progress",index===4?(highest===undefined?"—":"G$"+highest):Math.round(Number(total)/1600*100)+"%",Number(total)<1600)+'</div>'}
+ if(index===2&&r.frames.popular)h+=bars(r.frames.popular,"Attraction","Tickets");
+ if(index===3&&r.frames.df)h+=bars(r.frames.df,"Attraction","Revenue");
+ if(r.chart&&/^data:image\/png;base64,/.test(r.chart))h+='<div class="outtitle"><b>Your Matplotlib chart</b><span class="chip">Python output</span></div><img class="chart" alt="Chart generated by the student Python program" src="'+r.chart+'">';
+ for(let k of m().frames){if(r.frames[k])h+=table(r.frames[k],k);}
+ if(!h) for(let [k,f] of Object.entries(r.frames))h+=table(f,k);
+ return h||'<div class="waitbox"><b>No table output yet.</b><span class="muted">Check the Terminal and run again.</span></div>';
+}
+function renderVariables(result){
+  if(!result?.variables?.length)return '<div class="waitbox">Run your code to inspect Python variables.</div>';
+  return '<div class="var-explorer"><div class="var-scroll"><table class="var-table" aria-label="Variable explorer"><colgroup><col><col><col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Value</th></tr></thead><tbody>'+
+    result.variables.map((v,i)=>`<tr data-var-index="${i}" title="Double-click to inspect ${esc(v.name)}"><td><span class="var-name" title="${esc(v.name)}">${esc(v.name)}</span></td><td><span class="var-type" title="${esc(v.type)}">${esc(v.type)}</span></td><td><div class="var-value"><span class="var-preview" title="${esc(v.value)}">${esc(v.value)}</span><button class="var-open" type="button" data-open-variable="${i}" aria-label="Open ${esc(v.name)}" title="Open full value">↗</button></div></td></tr>`).join("")+
+    '</tbody></table></div></div><p class="var-note">Double-click a row, or tap ↗, to inspect its value.</p>';
+}
+function openVariable(i){
+  const v=s().result?.variables?.[i];if(!v)return;
+  $("variableDialogName").textContent=v.name;
+  $("variableDialogType").textContent=v.type;
+  let detail=v.detail;
+  // Older result snapshots may only contain the compact DataFrame.
+  if(!detail&&s().result?.frames?.[v.name]){const f=s().result.frames[v.name];detail={kind:"table",...f,index:f.rows.map((_,i)=>i),limited:f.rows.length<f.shape[0]||f.columns.length<f.shape[1]};}
+  if(!detail)detail={kind:"text",text:v.value};
+  if(detail.kind==="table"){
+    const rows=detail.rows||[],cols=detail.columns||[],idx=detail.index||[];
+    const shape=detail.shape||[rows.length,cols.length];
+    let note=shape[0]+" rows × "+shape[1]+" columns";
+    if(detail.limited)note+=" · Showing "+rows.length+" rows and "+cols.length+" columns"+(detail.cell_limited?"; very long cells are shortened":"")+".";
+    $("variableDialogBody").innerHTML='<p class="var-dialog-meta">'+esc(note)+'</p><div class="var-detail-wrap"><table class="var-detail-table"><thead><tr><th>Index</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+rows.map((r,j)=>'<tr><td>'+esc(idx[j]??j)+'</td>'+r.map(c=>'<td>'+esc(c===null?"NaN":c)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  }else{
+    let note=v.type==="str"&&typeof detail.length==="number"?detail.length+" characters":"Variable value";
+    if(detail.limited)note+=" · Showing the first 30,000 characters.";
+    $("variableDialogBody").innerHTML='<p class="var-dialog-meta">'+esc(note)+'</p><pre class="var-full-text">'+esc(detail.text??v.value)+'</pre>';
+  }
+  let dialog=$("variableDialog");if(!dialog.open)dialog.showModal();
+}
+$("variableDialogClose").onclick=()=>$("variableDialog").close();
+$("variableDialog").addEventListener("click",e=>{if(e.target===$("variableDialog"))$("variableDialog").close();});
+$("outbody").addEventListener("dblclick",e=>{if(tab!=="variables")return;const row=e.target.closest("[data-var-index]");if(row)openVariable(Number(row.dataset.varIndex));});
+$("outbody").addEventListener("click",e=>{if(tab!=="variables")return;const btn=e.target.closest("[data-open-variable]");if(btn)openVariable(Number(btn.dataset.openVariable));});
+
+function showOutput(){let r=s().result;document.querySelectorAll(".tab").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false")});$("outputTag").textContent=running?"Running…":r?"Python result":"Waiting for code";
+ if(tab==="visual")$("outbody").innerHTML=visual(r);
+ else if(tab==="terminal")$("outbody").innerHTML='<pre class="term">'+esc(r?.stdout||"No console output yet. Run your code.")+'</pre>'+(r?.error?'<p class="term-error">'+esc(r.error)+'</p>':'');
+ else if(tab==="variables")$("outbody").innerHTML=renderVariables(r);
+ else{let rows=DATA.trim().split("\n").map(l=>l.split(","));$("outbody").innerHTML=table({columns:rows[0],rows:rows.slice(1),shape:[5,5]},"carnival.csv")+'<p class="muted">A fresh copy of this CSV is available in every Run.</p>'}}
+function download(name,text,type){let b=new Blob([text],{type}),url=URL.createObjectURL(b),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("csv").onclick=()=>download("carnival.csv",DATA,"text/csv;charset=utf-8");$("download").onclick=()=>download("carnival_mission_"+(index+1)+".py",$("code").value,"text/plain;charset=utf-8");
+$("code").oninput=()=>{s().code=$("code").value;lines()};$("code").onscroll=()=>{$("lines").scrollTop=$("code").scrollTop};$("code").onkeydown=e=>{if(e.key==="Tab"&&!running){e.preventDefault();let t=$("code");t.setRangeText("    ",t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input"))}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;showOutput()});
+$("hint").onclick=()=>{s().hasHint=true;$("hintbox").hidden=false;$("hintbox").textContent=m().hint;controls()};
+$("reset").onclick=()=>{
+  if(running)return;
+  const rec=s();
+  if(rec.answerMode){
+    rec.answerMode=false;rec.code=rec.draft;rec.result=rec.draftResult;
+    setFeedback(rec.draftNotice||"Your own code is restored.",rec.draftKind||"");
+  }else{
+    rec.draft=rec.code;rec.draftResult=rec.result;rec.draftNotice=rec.notice;rec.draftKind=rec.kind;
+    rec.answerMode=true;rec.code=m().solution;rec.result=null;
+    setFeedback("Model answer loaded. Run it to see the result, then return to your own code.");
+  }
+  $("code").value=rec.code;lines();tab="visual";controls();showOutput();
+};
+$("blank").onclick=()=>{
+  if(running)return;
+  const rec=s(),currentDraft=rec.answerMode?rec.draft:rec.code;
+  if(currentDraft!==m().starter&&!confirm("Reset your code to the original template?"))return;
+  rec.answerMode=false;rec.code=m().starter;rec.draft=m().starter;
+  rec.draftResult=null;rec.draftNotice=null;rec.draftKind="";rec.result=null;
+  $("code").value=rec.code;lines();setFeedback("Template reset. Fill in the missing code.");tab="visual";controls();showOutput();
+};
+$("next").onclick=()=>{if(running)return;if(index===4){finish();return;}index++;tab="visual";render();if(innerWidth<=650)$("title").scrollIntoView({block:"start",behavior:"smooth"})};
+function destroyWorker(){if(worker)worker.terminate();worker=null;workerVersions=null;engineReady=!!directPy;if(workerUrl)URL.revokeObjectURL(workerUrl);workerUrl=null;if(workerWait){let w=workerWait;workerWait=null;w.reject(new Error("Python worker stopped."));}}
+function runtimeStage(id,message){if(running?.id!==id)return;engine(message);setFeedback(message+" The first load can take a minute or two.","wait");}
+function workerRequest(code,mission,id,check=false){return new Promise((resolve,reject)=>{
+  const script='const H='+JSON.stringify(HARNESS)+';\nconst BASE='+JSON.stringify(runtimeIndex)+';\nconst VERSION_TEST='+JSON.stringify(versionCheckCode)+';\n'+`
+  let ready,py,versions;
+  self.onmessage=async e=>{const req=e.data;try{
+    if(!ready){ready=(async()=>{
+      self.postMessage({type:"loading",id:req.id,message:"Loading Python 3.12.7…"});
+      const mod=await import(BASE+"pyodide.mjs");
+      py=await mod.loadPyodide({indexURL:BASE});
+      self.postMessage({type:"loading",id:req.id,message:"Loading Pandas 2.2.3 and Matplotlib 3.8.4…"});
+      await py.loadPackage(["pandas","matplotlib"]);
+      py.runPython(H);
+      versions=JSON.parse(py.runPython(VERSION_TEST));
+      self.postMessage({type:"ready",id:req.id,versions});
+    })();}
+    await ready;
+    if(req.check){self.postMessage({type:"result",id:req.id,result:{checked:true,versions}});return;}
+    py.globals.set("__student_code",req.code);py.globals.set("__mission_index",req.mission);
+    const result=py.runPython("json.dumps(run_mission(__student_code, __mission_index), ensure_ascii=False)");
+    self.postMessage({type:"result",id:req.id,result:JSON.parse(result)});
+  }catch(err){self.postMessage({type:"infra",id:req.id,error:String(err?.stack||err)});}};
+  `;
+  if(!worker){
+    try{workerUrl=URL.createObjectURL(new Blob([script],{type:"text/javascript"}));worker=new Worker(workerUrl,{type:"module",name:"Carnival Python "+PYODIDE_VERSION});}
+    catch(e){reject(e);return;}
+    worker.onmessage=e=>{let d=e.data;if(!workerWait||d.id!==workerWait.id)return;
+      if(d.type==="loading")runtimeStage(d.id,d.message);
+      else if(d.type==="ready"){workerVersions=d.versions;engineReady=true;showVersions(d.versions,"Browser worker / Pyodide "+PYODIDE_VERSION);if(running?.id===d.id)setFeedback("Python is ready. Executing…","wait");}
+      else if(d.type==="result"){let w=workerWait;workerWait=null;w.resolve(d.result);}
+      else if(d.type==="infra"){let w=workerWait;workerWait=null;w.reject(new Error(d.error));}
+    };
+    worker.onerror=e=>{if(workerWait){let w=workerWait;workerWait=null;w.reject(new Error(e.message||"Module worker could not start."));}};
+  }
+  workerWait={id,resolve,reject};worker.postMessage({id,code,mission,check});
+})}
+async function directFileRequest(code,mission,id,check){
+  // A local file may be allowed to load the CDN module but denied a Blob worker.
+  // Use the same pinned CPython build. No compatibility-mode execution on hosted pages.
+  if(location.protocol!=="file:")throw new Error("Direct-file compatibility is only enabled for downloaded HTML.");
+  if(!directPy){
+    runtimeStage(id,"Trying downloaded-file compatibility mode…");
+    if(!directPromise)directPromise=(async()=>{
+      const module=await import(runtimeIndex+"pyodide.mjs");
+      const py=await module.loadPyodide({indexURL:runtimeIndex});
+      runtimeStage(id,"Loading Pandas and Matplotlib in compatibility mode…");
+      await py.loadPackage(["pandas","matplotlib"]);py.runPython(HARNESS);
+      const v=JSON.parse(py.runPython(versionCheckCode));py.globals.set("__direct_file_mode",true);
+      return {py,versions:v};
+    })().catch(e=>{directPromise=null;throw e;});
+    let ready=await directPromise;directPy=ready.py;directVersions=ready.versions;
+  }
+  if(running?.id!==id)throw new Error("Run cancelled.");
+  engineReady=true;showVersions(directVersions,"Downloaded-file compatibility mode · Pyodide "+PYODIDE_VERSION+" (short worksheets; page can pause during Python execution)");
+  if(check)return {checked:true,versions:directVersions};
+  directPy.globals.set("__student_code",code);directPy.globals.set("__mission_index",mission);
+  setFeedback("Executing with downloaded-file compatibility mode…","wait");
+  await new Promise(resolve=>setTimeout(resolve,40));
+  if(running?.id!==id)throw new Error("Run cancelled.");
+  return JSON.parse(directPy.runPython("json.dumps(run_mission(__student_code, __mission_index), ensure_ascii=False)"));
+}
+async function browserRun(code,mission,id,check=false){
+  if(directPy)return directFileRequest(code,mission,id,check);
+  try{return await workerRequest(code,mission,id,check);}
+  catch(e){
+    // Do not execute a second time after the worker has actually initialised.
+    const initialFailure=!workerVersions;
+    const firstError=String(e?.message||e);
+    destroyWorker();
+    if(running?.id!==id)throw e;
+    if(initialFailure&&location.protocol==="file:"){
+      try{return await directFileRequest(code,mission,id,check);}
+      catch(second){let error=new Error("Worker: "+firstError+"\nDirect-file fallback: "+String(second?.message||second));error.runtimeLoaded=!!directPy;throw error;}
+    }
+    if(!initialFailure)e.runtimeLoaded=true;
+    throw e;
+  }
+}
+async function checkPython(){
+  if(running)return;const id=++requestNo;running={id,mission:index,check:true};controls();nav();setFeedback("Checking the Python installation…","wait");
+  const timer=setTimeout(()=>{if(running?.id===id)stop(true)},240000);
+  try{
+    let result;
+    if(local){let response=await fetch("/api/status",{cache:"no-store"});if(!response.ok)throw new Error("Local status HTTP "+response.status);result={checked:true,versions:await response.json()};showVersions(result.versions,"Native local Python runner");}
+    else result=await browserRun("",index,id,true);
+    if(running?.id!==id)return;
+    running=null;setFeedback("Python, Pandas and Matplotlib are ready. You can run your worksheet.","good");controls();nav();showOutput();
+  }catch(e){if(running?.id!==id)return;running=null;engine("Python unavailable","err");runtimeLog("Expected Python 3.12.7 / Pandas 2.2.3 / Matplotlib 3.8.4\n"+String(e?.message||e).slice(0,2000));setFeedback(local?"Local runner did not respond. Keep launch.py running.":"Python did not initialise. Open the engine details for the error. Check your internet connection and try again.","bad");controls();nav();showOutput();}
+  finally{clearTimeout(timer);}
+}
+async function run(){
+ if(running)return;let id=++requestNo,mission=index,code=$("code").value,record=state[mission];record.code=code;running={id,mission,code,hint:record.hasHint};controls();nav();setFeedback(local?"Running your Python code…":"Starting Python engine…","wait");tab="visual";showOutput();
+ let time=setTimeout(()=>{if(running?.id===id){if(local){aborter?.abort();}else{destroyWorker();}stop(true)}},engineReady||local?20000:240000);
+ try{
+  let result;if(local){aborter=new AbortController();let response=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,mission}),signal:aborter.signal});if(!response.ok)throw Error("Local Python runner: "+response.status);result=await response.json();}
+  else result=await browserRun(code,mission,id);
+  if(!running||running.id!==id)return;
+  if(!result||typeof result.passed!=="boolean")throw Error("Unexpected Python response");
+  record.result=result;record.attempts.push({code,hint:running.hint,passed:result.passed,feedback:result.feedback});if(result.passed)record.complete=true;
+  running=null;tab=result.error?"terminal":"visual";setFeedback(result.feedback,result.passed?"good":"bad");controls();nav();showOutput();if(innerWidth<=650)$("outputPane").scrollIntoView({block:"nearest",behavior:"smooth"});
+  }catch(e){if(!running||running.id!==id)return;running=null;const loaded=!!directPy||!!workerVersions||!!e.runtimeLoaded;if(!local)destroyWorker();engine(loaded?"Python loaded · runner error":"Python unavailable","err");runtimeLog("Expected Python 3.12.7 / Pandas 2.2.3 / Matplotlib 3.8.4\n"+String(e?.message||e).slice(0,2000));setFeedback(loaded?"Python loaded successfully, but the worksheet runner hit an internal error. See Python engine details. No attempt was counted.":local?"Local runner could not respond. Keep launch.py running, then try again. No attempt was counted.":"Python did not initialise. Open the engine details for the cause; retry on a network that can reach the runtime. No attempt was counted.","bad");controls();nav();showOutput();}
+ finally{clearTimeout(time);aborter=null}
+}
+function stop(timed=false){if(!running)return;let attempt=running;running=null;if(local)aborter?.abort();else destroyWorker();if(attempt.check){setFeedback(timed?"Python check timed out. Try again.":"Python check stopped.","bad");controls();nav();showOutput();return;}let rec=state[attempt.mission];rec.attempts.push({code:attempt.code,hint:attempt.hint,passed:false,feedback:timed?"Run timed out":"Run stopped"});setFeedback(timed?"Run timed out. Try again.":"Run stopped. Try again.","bad");controls();nav();showOutput()}
+$("run").onclick=run;$("checkPython").onclick=checkPython;$("stop").onclick=()=>stop();document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!$("workspace").hidden){e.preventDefault();run()}});
+function finish(){let q=metrics();$("workspace").hidden=true;$("finish").hidden=false;$("nav").hidden=true;$("finish").innerHTML=`<div style="font-size:42px">🎡 🎉</div><h2>Carnival mission summary</h2><p class="muted">Review your mission progress and keep practising.</p><div class="bigscore">${q.completed} / 5</div><b>Missions completed successfully</b><p class="muted">This is practice: running a correct model answer also counts as completion.</p><div class="row">${stat("Missions available","5")}${stat("Completed missions",q.completed)}${stat("Total runs",q.runs)}</div><table><thead><tr><th>Mission</th><th>Runs</th><th>Completed</th></tr></thead><tbody>${missions.map((x,i)=>`<tr><td>${esc(x.title)}</td><td>${state[i].attempts.length}</td><td>${state[i].complete?"Yes":"Not yet"}</td></tr>`).join("")}</tbody></table><div class="actions"><button id="print">Print / Save model answers</button><button class="secondary" id="review">Review code</button><button class="secondary" id="restart">Start again</button><a class="dash secondary" href="https://buildagenius.com/fun.html">← Back to dashboard</a></div>`; $("print").onclick=()=>{buildReport();window.print()};$("review").onclick=()=>{$("finish").hidden=true;$("workspace").hidden=false;$("nav").hidden=false;render()};$("restart").onclick=()=>{if(confirm("Start again and clear your code and mission progress?")){state=missions.map(m=>({code:m.starter,draft:m.starter,answerMode:false,draftResult:null,draftNotice:null,draftKind:"",attempts:[],hasHint:false,complete:false,result:null,notice:"Complete the template, then run your code. Use Show answer if you get stuck.",kind:""}));index=0;tab="visual";$("finish").hidden=true;$("workspace").hidden=false;$("nav").hidden=false;render()}};window.scrollTo(0,0);}
+function buildReport(){let q=metrics();$("report").innerHTML=`<h1>Build A Code · Carnival Countdown · Model answers</h1><p>Date: ${esc(new Date().toLocaleDateString())} · Completed missions: ${q.completed}/5 · Runs: ${q.runs}</p><p>Model solutions for practice and teaching. These are not formal assessment results.</p><table><thead><tr><th>Mission</th><th>Model answer</th></tr></thead><tbody>${missions.map((x,i)=>`<tr><td>${esc(x.title)}</td><td><pre>${esc(x.solution)}</pre></td></tr>`).join("")}</tbody></table>`}
+window.addEventListener("beforeprint",buildReport);render();
+
+// Panel dimensions are independent of mission and code state.
+(function initPanelResizers(){
+  const work=$("workspace"), panes=[$("questionPane"),$("editorPane"),$("outputPane")];
+  const handles=[$("splitQuestionEditor"),$("splitEditorOutput")];
+  const desktop=window.matchMedia("(min-width:851px)");
+  const preferenceKey="bac_carnival_panel_widths_v1";
+  const defaults=[.83,1.3,1.13];
+  let ratios=null, drag=null, lastWidth=0;
+  function normalize(a){
+    const sum=a.reduce((x,y)=>x+y,0);
+    return a.map(x=>x/sum);
+  }
+  function defaultRatios(){
+    return normalize(window.innerWidth<=1100?[.82,1,.9]:defaults);
+  }
+  try{
+    const saved=JSON.parse(localStorage.getItem(preferenceKey)||"null");
+    if(Array.isArray(saved)&&saved.length===3&&saved.every(n=>typeof n==="number"&&Number.isFinite(n)&&n>0))ratios=normalize(saved);
+  }catch(_){/* local-file access to storage may be disabled */}
+  function minima(total){
+    const base=[200,260,225];
+    const sum=base.reduce((a,b)=>a+b,0);
+    return total>=sum?base:base.map(x=>x*total/sum);
+  }
+  function fit(total,weights,mins){
+    const widths=[0,0,0];let free=[0,1,2],left=total;
+    while(free.length){
+      let weight=free.reduce((sum,i)=>sum+weights[i],0);
+      const low=free.find(i=>left*weights[i]/weight+1e-6<mins[i]);
+      if(low===undefined){for(const i of free)widths[i]=left*weights[i]/weight;break;}
+      widths[low]=mins[low];left-=mins[low];free=free.filter(i=>i!==low);
+    }
+    return widths;
+  }
+  function totalWidth(){
+    return Math.max(0,work.clientWidth-handles[0].getBoundingClientRect().width-handles[1].getBoundingClientRect().width);
+  }
+  function apply(widths,remember){
+    const total=widths.reduce((a,b)=>a+b,0);if(total<=0)return;
+    ["--question-width","--editor-width","--output-width"].forEach((name,i)=>work.style.setProperty(name,widths[i]+"px"));
+    handles.forEach((h,i)=>h.setAttribute("aria-valuenow",String(Math.round(widths[i]/(widths[i]+widths[i+1])*100))));
+    if(remember)ratios=normalize(widths);
+  }
+  function save(){
+    try{if(ratios)localStorage.setItem(preferenceKey,JSON.stringify(ratios));}catch(_){}
+  }
+  function layout(force=false){
+    if(!desktop.matches){
+      for(const name of ["--question-width","--editor-width","--output-width"])work.style.removeProperty(name);
+      lastWidth=0;return;
+    }
+    const total=totalWidth();if(!total||(!force&&Math.abs(total-lastWidth)<.5))return;
+    lastWidth=total;
+    if(drag)finishDrag();
+    apply(fit(total,ratios||defaultRatios(),minima(total)),false);
+  }
+  function currentWidths(){return panes.map(p=>p.getBoundingClientRect().width);}
+  function movePair(i,delta,start){
+    const result=start.slice(),mins=minima(start.reduce((a,b)=>a+b,0)),pair=start[i]+start[i+1];
+    const first=Math.max(mins[i],Math.min(pair-mins[i+1],start[i]+delta));
+    result[i]=first;result[i+1]=pair-first;
+    apply(result,true);
+  }
+  function finishDrag(){
+    if(!drag)return;
+    const old=drag;drag=null;
+    old.handle.classList.remove("dragging");
+    work.classList.remove("resizing");
+    try{if(old.handle.hasPointerCapture(old.id))old.handle.releasePointerCapture(old.id);}catch(_){}
+    save();
+  }
+  function reset(){
+    if(!desktop.matches)return;finishDrag();ratios=null;
+    try{localStorage.removeItem(preferenceKey);}catch(_){}
+    layout(true);
+  }
+  handles.forEach((h,i)=>{
+    h.addEventListener("pointerdown",e=>{
+      if(!desktop.matches||drag||e.button!==0)return;
+      e.preventDefault();
+      drag={i,id:e.pointerId,x:e.clientX,widths:currentWidths(),handle:h};
+      h.setPointerCapture(e.pointerId);h.classList.add("dragging");work.classList.add("resizing");
+    });
+    h.addEventListener("pointermove",e=>{
+      if(!drag||drag.handle!==h||drag.id!==e.pointerId)return;
+      movePair(i,e.clientX-drag.x,drag.widths);
+    });
+    h.addEventListener("pointerup",e=>{if(drag?.id===e.pointerId)finishDrag()});
+    h.addEventListener("pointercancel",e=>{if(drag?.id===e.pointerId)finishDrag()});
+    h.addEventListener("lostpointercapture",()=>{if(drag?.handle===h)finishDrag()});
+    h.addEventListener("dblclick",reset);
+    h.addEventListener("keydown",e=>{
+      if(!desktop.matches)return;
+      if(e.key==="Home"){e.preventDefault();reset();return;}
+      if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+      e.preventDefault();movePair(i,(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?50:15),currentWidths());save();
+    });
+  });
+  window.addEventListener("resize",()=>layout(true));
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>layout()).observe(work);
+  layout(true);
+})();
+
+</script></body></html>

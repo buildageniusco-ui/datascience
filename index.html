@@ -235,6 +235,10 @@
   .top .score,.top .goalpill{font-size:11px}
 }
 
+/* Keep the dataset download control readable even in narrow, resized panes. */
+#questionPane .dataset{flex-wrap:wrap}
+#questionPane .dataset>div{flex:1 1 140px;min-width:0}
+#questionPane #csv{flex:0 0 auto;width:max-content;min-width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal;align-self:flex-start}
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div class="brand-copy"><div id="brandHome"><div class="wordmark">BUILD A CODE</div><h1>Pandas Mission Studio <span class="practice-badge">PRACTICE</span></h1></div><section class="project-identity" id="projectHero" hidden><div class="wordmark">BUILD A CODE · PANDAS MISSION STUDIO</div><h2 id="projectTitle">Carnival Countdown</h2><p id="projectDescription"></p></section></div></div><div class="topstats"><div class="goalpill" id="projectGoal">🎟 Goal: G$1,600</div><button class="secondary small" id="homeBtn" hidden>← Projects</button><button class="status" id="checkPython" title="Check Python runtime" aria-label="Check Python runtime"><span class="dot" id="engineDot"></span><span id="engineStatus">Python 3.12 · not loaded</span><span class="engine-refresh" aria-hidden="true">↻</span></button><div class="score" id="topScore">0 / 53 completed</div></div></header>

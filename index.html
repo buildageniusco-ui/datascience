@@ -139,6 +139,14 @@
 .editorwrap .code::-webkit-scrollbar-track,.editorwrap .code::-webkit-scrollbar-corner{background:var(--editor)}
 .editorwrap .code::-webkit-scrollbar-thumb{background:#57796e;border:2px solid var(--editor);border-radius:10px}
 .editorwrap .code::-webkit-scrollbar-thumb:hover{background:#75968b}
+
+/* Individual story artwork: centered, undistorted 16:9 tile cropped to the panel. */
+.scene.mission-scene{--mission-scene-height:137px;height:var(--mission-scene-height);min-height:0;position:relative;isolation:isolate;overflow:hidden;display:grid!important;place-items:center}
+.mission-scene-fallback{padding:8px;text-align:center;position:relative;z-index:0}
+.mission-artwork{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,calc(var(--mission-scene-height)*1.7777778));aspect-ratio:16/9;background-size:300% 300%;background-repeat:no-repeat;pointer-events:none}
+@media(max-width:1100px){.scene.mission-scene{--mission-scene-height:115px}}
+@media(max-width:850px){.story .scene.mission-scene{--mission-scene-height:132px}}
+@media(max-width:650px){.story .scene.mission-scene{--mission-scene-height:130px}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">&lt;/&gt;</div><div><div class="wordmark">BUILD A CODE</div><h1>Pandas Mission Studio <span style="display:inline-block;font-size:11px;letter-spacing:.4px;background:#e8d7a8;color:#70592e;border-radius:8px;padding:5px 8px;vertical-align:middle">PRACTICE</span></h1></div></div><div class="topstats"><button class="secondary small" id="homeBtn" hidden>← Projects</button><div class="status"><span class="dot" id="engineDot"></span><span id="engineStatus">Python 3.12 · not loaded</span></div><button class="secondary small" id="checkPython" title="Check the Python runtime without running a mission">Check Python</button><div class="score" id="topScore">0 / 19 completed</div></div></header>
@@ -221,7 +229,6 @@ window.addEventListener("pagehide",persistProgress);
 const currentProject=()=>PROJECTS[activeProject];
 const allMissions=PROJECTS.reduce((n,p)=>n+p.missions.length,0);
 const validatorIndex=()=>m().validator??currentProject().validator??activeProject*5+index;
-const originalScene=$("scene").innerHTML;
 function renderHome(){
  $("home").hidden=false;$("projectHero").hidden=true;$("nav").hidden=true;$("workspace").hidden=true;$("finish").hidden=true;$("homeBtn").hidden=true;
  $("topScore").textContent=projectStates.flat().filter(x=>x.complete).length+" / "+allMissions+" completed";
@@ -241,9 +248,6 @@ function openProject(i){
  $("home").hidden=true;$("projectHero").hidden=false;$("nav").hidden=!!p.intro;$("workspace").hidden=false;$("finish").hidden=true;$("homeBtn").hidden=false;
  $("projectTitle").textContent=p.title;$("projectDescription").textContent=p.tagline;$("projectGoal").textContent=p.icon+" "+p.goal;
  $("datasetInfo").textContent=(p.intro&&p.source==="Python dictionary"?"Starter dictionary · ":"Dataset · ")+p.rows+" "+p.unit;$("datasetFilename").textContent=p.intro&&p.source==="Python dictionary"?"data variable":p.filename;$("importCode").hidden=!p.assessment;$("csv").hidden=p.intro&&p.source==="Python dictionary";$("sourceNote").hidden=!p.sourceNote;$("sourceNote").textContent=p.sourceNote||"";$("sourceLink").hidden=!p.sourceNote;if(p.sourceNote)$("sourceLink").href=p.source;document.querySelector('.tab[data-tab="data"]').hidden=!!(p.intro&&p.source==="Python dictionary");
- $("scene").className=i===0?"scene":"scene project-scene "+(i===2?"research":"");$("scene").dataset.theme=p.id;
- $("scene").setAttribute("aria-label",p.title+" scene");
- $("scene").innerHTML=i===0?originalScene:`<div><span class="scene-icon">${p.icon}</span><span class="scene-caption">${p.intro?"Pandas practice":i===1?"Museum search team":i===2?"Field research laboratory":p.assessment?"Racing data championship":p.title}</span></div>`;
  if(location.hash!=="#"+p.id)history.replaceState(null,"","#"+p.id);
  render();$("startupStatus").hidden=true;window.scrollTo(0,0);
 }
@@ -278,7 +282,24 @@ function goToMission(to){
 function nav(){if(!$("home").hidden){$("topScore").textContent=projectStates.flat().filter(x=>x.complete).length+" / "+allMissions+" completed";return;}let v=metrics();$("topScore").textContent=currentProject().intro?(v.completed?"Practice complete":"Practice exercise"):v.completed+" / "+missions.length+" completed";$("nav").innerHTML=missions.map((x,i)=>`<button data-i="${i}" class="${i===index?'active ':''}${state[i].complete?'done':''}" ${running?'disabled':''}><span class="num">${state[i].complete?'✓':i+1}</span><span>${esc(x.short)}</span></button>`).join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(running)return;goToMission(Number(b.dataset.i))});}
 function lines(){const count=Math.max(12,$("code").value.split("\n").length+1);$("lines").textContent=Array.from({length:count},(_,i)=>i+1).join("\n");$("lines").scrollTop=$("code").scrollTop}
 function setFeedback(text,kind=""){$("feedback").textContent=text;$("feedback").className="feedback "+kind;s().notice=text;s().kind=kind}
+
+const missionSceneArt = {"carnival":[[1,0,"Carnival gate and ticket booth"],[1,1,"Affordable carnival games and a few coins"],[1,2,"Carnival manager checking tickets and revenue"],[1,3,"Schoolchildren lining up for the Sky Wheel"],[1,4,"Carnival closing time and a revenue report"]],"intro-table":[[1,5,"Fruit stand with inventory records"]],"intro-csv":[[1,6,"Pet shelter volunteer inspecting records"]],"intro-filter":[[1,7,"Library reader choosing short books"]],"intro-calculate":[[1,8,"School sticker shop checking sales"]],"treasure":[[2,0,"Museum detective and missing moonstone map"],[2,1,"Detective examining a moon symbol"],[2,2,"Search route and candidate locations"],[2,3,"Detective using a handheld clue scanner"],[2,4,"Golden lock and moonstone clue"]],"mario-kart":[[2,5,"Racing data analyst inspecting record archive"],[2,6,"Kart track and timing leaderboard"],[2,7,"Standard racing circuit and shortcut route"],[2,8,"Racing analyst presenting their report"]],"flights":[[3,0,"Airport museum and historical passenger archive"],[3,1,"Busy historical airport terminal"],[3,2,"Curator choosing months for an exhibit"],[3,3,"Early and later airport traffic comparison"],[3,4,"Museum passenger traffic exhibit"]],"cars":[[3,5,"Classic car catalogue in a garage"],[3,6,"Eco sticker on a fuel-efficient car"],[3,7,"Car engine and expo selection"],[3,8,"Judges reviewing fuel efficiency"],[4,0,"Eco car exhibition and awards"]],"penguins":[[4,1,"Penguin researchers observing several species"],[4,2,"Field scientist checking missing measurements"],[4,3,"Gentoo penguin being weighed"],[4,4,"Penguin weighing station"],[4,5,"Polar research team presenting flipper data"]],"taxis":[[4,6,"New York taxi dispatcher reviewing trip logs"],[4,7,"Group of passengers entering a taxi"],[4,8,"Taxi meter, mileage map and calculator"],[5,0,"City areas and taxi pickup locations"],[5,1,"Dispatcher reviewing trip distance report"]],"planets":[[5,2,"Astronomer checking the exoplanet catalogue"],[5,3,"Telescope searching for nearby worlds"],[5,4,"Planet orbit and Earth-year calendar"],[5,5,"Astronomers comparing detection methods"],[5,6,"Planet discovery timeline"]],"diamonds":[[5,7,"Gem scientist inspecting diamond dimensions"],[5,8,"Curator choosing display gemstones"],[6,0,"Gemstones on weighing scales with coins"],[6,1,"Laboratory comparing different gemstone cuts"],[6,2,"Museum curator preparing buying report"]],"pokemon":[[6,3,"Creature researcher checking incomplete records"],[6,4,"Research subjects and stat leaderboard"],[6,5,"Two original fantasy research-subject profiles"],[6,6,"Scientist selecting aquatic research subjects"],[6,7,"Research conference comparing subject speeds"]]};
+function renderMissionScene(){
+ const p=currentProject(), mission=m(), entry=missionSceneArt[p.id]?.[index], scene=$("scene");
+ scene.className="scene project-scene mission-scene";
+ scene.dataset.theme=p.id;
+ scene.dataset.mission=String(index+1);
+ scene.setAttribute("role","img");
+ scene.setAttribute("aria-label",entry?mission.title+": "+entry[2]:mission.title);
+ const fallback=`<div class="mission-scene-fallback" aria-hidden="true"><span class="scene-icon">${esc(p.icon)}</span><span class="scene-caption">${esc(mission.title)}</span></div>`;
+ if(!entry){scene.innerHTML=fallback;return}
+ const [atlas,cell]=entry;
+ const x=(cell%3)*50, y=Math.floor(cell/3)*50;
+ scene.innerHTML=fallback+`<div class="mission-artwork" aria-hidden="true" data-atlas="${atlas}" data-cell="${cell}" style="background-image:url('assets/mission-scenes-v1-${atlas}.webp');background-position:${x}% ${y}%"></div>`;
+}
+
 function render(){
+ renderMissionScene();
  $("concept").textContent=m().skill;$("missionIndex").textContent=currentProject().intro?"Practice exercise":(currentProject().assessment?"Class ":"Mission ")+(index+1)+" of "+missions.length;$("title").textContent=m().title;$("story").textContent=m().story;
  $("tasks").innerHTML=m().tasks.map((t,i)=>`<li data-n="${i+1}">${esc(t)}</li>`).join("");$("target").textContent=m().target;
  $("code").value=s().code;lines();$("hintbox").hidden=!s().hasHint;$("hintbox").textContent=m().hint;

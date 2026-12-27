@@ -660,6 +660,7 @@ function workerRequest(code,mission,id,check=false){return new Promise((resolve,
     if(req.photo){
       if(!plotReady){self.postMessage({type:"loading",id:req.id,message:"Loading Matplotlib plots…"});plotReady=py.loadPackage(["matplotlib"]);}
       await plotReady;
+      self.postMessage({type:"ready",id:req.id,versions});
       try{py.FS.mkdir("/bac-picture-data")}catch(_){}
       py.FS.chdir("/bac-picture-data");previousUpload="/bac-picture-data/"+req.filename;py.FS.writeFile(previousUpload,req.photo);
     }

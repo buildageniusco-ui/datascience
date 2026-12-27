@@ -362,7 +362,7 @@
 <section class="card finish" id="finish" hidden></section>
 
 </main><dialog class="var-dialog" id="variableDialog" aria-labelledby="variableDialogName"><div class="var-dialog-head"><div class="var-dialog-title"><h2 id="variableDialogName">Variable value</h2><span class="var-type" id="variableDialogType"></span></div><button class="secondary" id="variableDialogClose" type="button" aria-label="Close variable viewer">Close ×</button></div><div class="var-dialog-body" id="variableDialogBody"></div></dialog><div class="report" id="report"></div>
-<script src="projects.js?v=5"></script><script src="harness.js?v=4"></script><script>
+<script src="projects.js?v=6"></script><script src="harness.js?v=5"></script><script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const initialState = (m) => ({code:m.starter,draft:m.starter,answerMode:false,draftResult:null,draftNotice:null,draftKind:"",attempts:[],hasHint:false,complete:false,result:null,notice:"Complete the template, then run your code. Use Show answer if you get stuck.",kind:""});
@@ -424,7 +424,7 @@ function restoreProgress(){
    const rec=projectStates[i][j];let code=old.code;
    // Upgrade untouched templates; never overwrite student-written answers.
    const normalize=value=>{const text=String(value??"");return (p.image?withPhotoName(text,"your_picture.png"):text).trimEnd();};
-   if(m.legacyStarter&&normalize(code)===normalize(m.legacyStarter)){code=m.starter;}
+   if([m.legacyStarter,m.previousStarter].some(template=>template&&normalize(code)===normalize(template))){code=m.starter;}
    else if(p.assessment&&m.legacyStageTemplate){
     const trimmed=code.trimEnd(),legacy=m.legacyStageTemplate.trimEnd();
     if(trimmed.endsWith(legacy))code=trimmed.slice(0,-legacy.length)+m.stageTemplate;
@@ -559,13 +559,13 @@ function visual(r){
  selectedPlot=Math.min(selectedPlot,customPlots.length-1);
  if(customPlots.length>1)h+='<div class="photo-data-actions" role="group" aria-label="Image plots">'+customPlots.map((a,i)=>'<button class="secondary small" data-plot-index="'+i+'" aria-pressed="'+(i===selectedPlot)+'" '+(i===selectedPlot?'style="border-color:#247060;color:#17604e;font-weight:700"':'')+'>'+esc(a.title&&a.title!=="Python plot"?a.title:"Plot "+(i+1))+'</button>').join("")+'</div>';
  const a=customPlots[selectedPlot];h+=plotMarkup(a,a.title&&a.title!=="Python plot"?a.title:"Plot "+(selectedPlot+1));
- }else if(m().explicitPlots)return '<div class="waitbox"><b>No image plot was created.</b><span class="muted">Printed values appear in Terminal. Use plt.imshow() to display a picture.</span></div>';
- const names=m().image?[...new Set(m().visual)]:[...new Set([...m().visual,...Object.keys(r.arrays||{})])];
- for(const name of names){if(r.images?.[name]){
- const a=r.images[name];
- if(!customPlots.length)h+=plotMarkup(a,name,a.shape.join(" × ")+" · "+a.dtype);
- }else if(r.arrays?.[name])h+=arrayVisual(name,r.arrays[name]);else if(Object.hasOwn(r.scalars||{},name))stats+=stat(name,formatValue(r.scalars[name]));}
- return (stats?'<div class="summarycards">'+stats+'</div>':'')+h||'<div class="waitbox">No array output yet. Check the Terminal and run again.</div>';
+ }else if(m().image)return '<div class="waitbox"><b>No image plot was created.</b><span class="muted">Printed values appear in Terminal. Use plt.imshow() to display a picture.</span></div>';
+ const names=m().image?[]:[...new Set(m().visual||[])];
+ for(const name of names){
+  if(r.visualArrays?.[name])h+=arrayVisual(name,r.visualArrays[name]);
+  else if(Object.hasOwn(r.visualScalars||{},name))stats+=stat(name,formatValue(r.visualScalars[name]));
+ }
+ return (stats?'<div class="summarycards">'+stats+'</div>':'')+h||'<div class="waitbox">No visual array result was printed. Check the Terminal for your actual output.</div>';
 }
 function renderVariables(result){
   if(!result?.variables?.length)return '<div class="waitbox">Run your code to inspect Python variables.</div>';
@@ -767,7 +767,7 @@ async function run(){
   if(!running||running.id!==id)return;
   if(!result||typeof result.passed!=="boolean")throw Error("Unexpected Python response");
   record.result=result;record.attempts.push({code,hint:running.hint,passed:result.passed,feedback:result.feedback});if(result.passed&&(!currentProject().assessment||!record.answerMode))record.complete=true;persistProgress();
-  running=null;selectedPlot=0;tab=result.error||(m().explicitPlots&&!result.plots?.length)?"terminal":"visual";setFeedback(result.feedback,result.passed?"good":"bad");controls();nav();showOutput();if(innerWidth<=850&&(result.passed||result.error))setFitPanel("output");
+  running=null;selectedPlot=0;tab=result.error||(!result.plots?.length&&!Object.keys(result.visualArrays||{}).length)?"terminal":"visual";setFeedback(result.feedback,result.passed?"good":"bad");controls();nav();showOutput();if(innerWidth<=850&&(result.passed||result.error))setFitPanel("output");
   }catch(e){if(!running||running.id!==id)return;running=null;const loaded=!!directPy||!!workerVersions||!!e.runtimeLoaded;if(!local)destroyWorker();engine(loaded?"Python loaded · runner error":"Python unavailable","err");runtimeLog("Expected Python 3.12.7 / NumPy\n"+String(e?.message||e).slice(0,2000));setFeedback(loaded?"Python loaded successfully, but the worksheet runner hit an internal error. Try running again. No attempt was counted.":local?"Local runner could not respond. Keep launch.py running, then try again. No attempt was counted.":"Python did not initialise. Check your internet connection and try running again. No attempt was counted.","bad");controls();nav();showOutput();}
  finally{clearTimeout(time);aborter=null}
 }

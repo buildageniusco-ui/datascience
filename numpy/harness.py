@@ -1,5 +1,6 @@
 """Execute student code, capture outputs, and check expected NumPy values."""
 import base64
+import builtins
 import contextlib
 import io
 import json
@@ -70,6 +71,27 @@ def run_mission(code, mission, dataset, filename, probe_edits):
     env = {"__name__": "__main__"}
     stdout = io.StringIO()
     error = None
+    # Only data actually printed by the student can become the numeric Visual result.
+    # Snapshot at print time so a later mutation cannot change an earlier printed result.
+    visual_arrays, visual_scalars = {}, {}
+    visual_names = spec.get("visual", []) if not spec.get("image") else []
+    def student_print(*args, **kwargs):
+        builtins.print(*args, **kwargs)
+        if kwargs.get("file") not in (None, stdout):
+            return
+        for name in visual_names:
+            if name not in env:
+                continue
+            value = env[name]
+            if not any(value is arg for arg in args):
+                continue
+            if isinstance(value, np.ndarray) and value.size <= 4096 and value.dtype.kind in "biuf" and np.isfinite(value).all():
+                visual_arrays[name] = dict(shape=list(value.shape), dtype=str(value.dtype), values=value.tolist())
+            elif isinstance(value, (str, bool, int, float, np.generic)):
+                scalar = value.item() if isinstance(value, np.generic) else value
+                if isinstance(scalar, (str, bool, int, float)) and (not isinstance(scalar, float) or np.isfinite(scalar)):
+                    visual_scalars[name] = scalar
+    env["print"] = student_print
     try:
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stdout):
             exec(compile(code, "student.py", "exec"), env)
@@ -118,7 +140,7 @@ def run_mission(code, mission, dataset, filename, probe_edits):
                 problems.append("Display " + ", ".join(missing) + " using plt.imshow().")
             elif image_plot_count < len(required_plots):
                 problems.append("Display each requested image in a separate plot or subplot.")
-        elif spec.get("requiresPrint", True) and not stdout.getvalue().strip():
+        if spec.get("requiresPrint", not required_plots) and not stdout.getvalue().strip():
             problems.append("Print your results so the Terminal shows your work.")
     variables, arrays, scalars, images = [], {}, {}, {}
     for k, v in env.items():
@@ -127,22 +149,6 @@ def run_mission(code, mission, dataset, filename, probe_edits):
         if isinstance(v, np.ndarray):
             summary = np.array2string(v, threshold=100, max_line_width=100)
             variables.append(dict(name=k,type="ndarray · "+str(v.dtype),size=" × ".join(map(str,v.shape)) or "scalar",value=summary[:180],detail=dict(kind="text",text=summary)))
-            if spec.get("image") and not spec.get("explicitPlots") and k in spec.get("visual", []) and (v.ndim == 2 or (v.ndim == 3 and v.shape[-1] in (3, 4))) and v.size and v.dtype.kind in "biuf":
-                try:
-                    from matplotlib.ticker import MaxNLocator
-                    display = v.astype(np.uint8) * 255 if v.dtype.kind == "b" else np.clip(v, 0, 255).astype(np.uint8)
-                    fig, ax = plt.subplots(figsize=(7.2, 6.2), layout="constrained")
-                    ax.imshow(display, cmap="gray" if display.ndim == 2 else None, vmin=0 if display.ndim == 2 else None, vmax=255 if display.ndim == 2 else None, interpolation="nearest")
-                    ax.set_xlabel("X (pixel column)")
-                    ax.set_ylabel("Y (pixel row)")
-                    ax.xaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
-                    ax.yaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
-                    ax.set_xlim(-0.5, display.shape[1] - 0.5)
-                    ax.set_ylim(display.shape[0] - 0.5, -0.5)
-                    images[k] = dict(png=figure_png(fig), shape=list(v.shape), dtype=str(v.dtype))
-                    plt.close(fig)
-                except Exception:
-                    pass
             if v.size <= 4096 and v.dtype.kind in "biuf" and np.isfinite(v).all():
                 arrays[k] = dict(shape=list(v.shape),dtype=str(v.dtype),values=v.tolist())
         elif isinstance(v,(str,bool,int,float,np.generic,list,tuple,dict)):
@@ -152,4 +158,4 @@ def run_mission(code, mission, dataset, filename, probe_edits):
                 val = v.item() if isinstance(v,np.generic) else v
                 if isinstance(val,(str,bool,int,float)) and (not isinstance(val,float) or np.isfinite(val)):
                     scalars[k] = val
-    return dict(passed=not error and not problems, feedback=error or (" ".join(problems) if problems else "Mission complete! Your NumPy results match the targets."),stdout=stdout.getvalue()[:30000],error=error,variables=variables[:150],arrays=arrays,scalars=scalars,images=images,plots=plots,frames={})
+    return dict(passed=not error and not problems, feedback=error or (" ".join(problems) if problems else "Mission complete! Your NumPy results match the targets."),stdout=stdout.getvalue()[:30000],error=error,variables=variables[:150],arrays=arrays,scalars=scalars,images=images,plots=plots,visualArrays=visual_arrays,visualScalars=visual_scalars,frames={})

@@ -372,7 +372,7 @@ let loadingPhoto=false;
 const photoForProject=()=>photoFiles.get(currentProject().id);
 function updatePhotoLabel(){
  const p=currentProject(),file=photoForProject();
- $("uploadPhoto").hidden=!p.image;$("uploadPhoto").disabled=!!running||loadingPhoto;
+ $("uploadPhoto").hidden=!p.image;$("uploadPhoto").disabled=!!running||loadingPhoto;if($("dataUpload"))$("dataUpload").disabled=!!running||loadingPhoto;
  $("csv").hidden=!!p.image;
  if(p.image){
   $("datasetInfo").textContent="Data file · upload your own picture";

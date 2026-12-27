@@ -362,7 +362,7 @@
 <section class="card finish" id="finish" hidden></section>
 
 </main><dialog class="var-dialog" id="variableDialog" aria-labelledby="variableDialogName"><div class="var-dialog-head"><div class="var-dialog-title"><h2 id="variableDialogName">Variable value</h2><span class="var-type" id="variableDialogType"></span></div><button class="secondary" id="variableDialogClose" type="button" aria-label="Close variable viewer">Close ×</button></div><div class="var-dialog-body" id="variableDialogBody"></div></dialog><div class="report" id="report"></div>
-<script src="projects.js?v=3"></script><script src="harness.js?v=3"></script><script>
+<script src="projects.js?v=4"></script><script src="harness.js?v=3"></script><script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const initialState = (m) => ({code:m.starter,draft:m.starter,answerMode:false,draftResult:null,draftNotice:null,draftKind:"",attempts:[],hasHint:false,complete:false,result:null,notice:"Complete the template, then run your code. Use Show answer if you get stuck.",kind:""});
@@ -421,7 +421,15 @@ $("photoInput").onchange=async e=>{
 function restoreProgress(){
  try{const saved=JSON.parse(localStorage.getItem(progressKey)||"{}");
   PROJECTS.forEach((p,i)=>p.missions.forEach((m,j)=>{const old=saved[p.id]?.[j];if(!old||typeof old.code!=="string"||old.code.length>20000)return;
-   const rec=projectStates[i][j];rec.code=old.code;rec.draft=old.code;rec.complete=!!old.complete;rec.hasHint=!!old.hasHint;rec.attempts=Array.isArray(old.attempts)?old.attempts.slice(-50):[];rec.notice=rec.complete?"Previously completed. Run again to refresh your output.":rec.notice;
+   const rec=projectStates[i][j];let code=old.code;
+   // Upgrade untouched templates; never overwrite student-written answers.
+   const normalize=value=>{const text=String(value??"");return (p.image?withPhotoName(text,"your_picture.png"):text).trimEnd();};
+   if(m.legacyStarter&&normalize(code)===normalize(m.legacyStarter)){code=m.starter;}
+   else if(p.assessment&&m.legacyStageTemplate){
+    const trimmed=code.trimEnd(),legacy=m.legacyStageTemplate.trimEnd();
+    if(trimmed.endsWith(legacy))code=trimmed.slice(0,-legacy.length)+m.stageTemplate;
+   }
+   rec.code=code;rec.draft=code;rec.complete=!!old.complete;rec.hasHint=!!old.hasHint;rec.attempts=Array.isArray(old.attempts)?old.attempts.slice(-50):[];rec.notice=rec.complete?"Previously completed. Run again to refresh your output.":rec.notice;
   }));
  }catch(_){}
 }

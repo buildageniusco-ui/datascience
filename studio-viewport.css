@@ -1,0 +1,98 @@
+/* Shared viewport-fitting layout: only workspace and summary views are locked.
+   Project lists and print/export views keep their existing natural layout. */
+.workspace-view-tabs,.mobile-next{display:none}
+@media screen{
+ body:has(#workspace:not([hidden])),body:has(#finish:not([hidden])){overflow:hidden}
+ .shell:has(#workspace:not([hidden])),.shell:has(#finish:not([hidden])){
+   display:flex;flex-direction:column;gap:clamp(5px,1vh,10px);width:100%;max-width:none;
+   height:100vh;height:100dvh;min-height:0;margin:0;padding:clamp(6px,1vh,12px) clamp(8px,1.1vw,22px);overflow:hidden
+ }
+ .shell:has(#workspace:not([hidden])) .top,.shell:has(#finish:not([hidden])) .top{
+   flex:0 0 auto;flex-wrap:wrap;gap:6px 12px;padding:2px 0 6px;border-bottom:1px solid var(--line)
+ }
+ .shell:has(#workspace:not([hidden])) .topstats,.shell:has(#finish:not([hidden])) .topstats{
+   flex:0 1 auto;flex-wrap:wrap;gap:5px
+ }
+ .shell:has(#workspace:not([hidden])) .brand,.shell:has(#finish:not([hidden])) .brand{flex:1 1 230px;min-width:0}
+ .shell:has(#workspace:not([hidden])) .mission-nav{flex:none;margin:0;min-width:0;gap:5px}
+ #workspace.layout:not([hidden]){flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+ #workspace .pane{min-height:0;min-width:0;padding:clamp(8px,1vw,15px)}
+ #questionPane{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #editorPane{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #editorPane .pane-head,#outputPane .pane-head{flex:0 0 auto;min-height:0;margin-bottom:6px;flex-wrap:wrap}
+ #editorPane .editorwrap{flex:1 1 0;min-height:48px;max-height:none}
+ #editorPane .toolbar{flex:0 0 auto;gap:5px;margin-top:6px}
+ #editorPane .toolbar button{font-size:clamp(11px,1vw,13px);min-height:32px;padding:6px 9px;line-height:1.2}
+ #editorPane .editor-messages{flex:0 1 auto;min-height:0;max-height:clamp(36px,15dvh,120px);overflow:auto;overscroll-behavior:contain;margin-top:5px}
+ #editorPane .hintbox,#editorPane .feedback{padding:6px 8px;margin-top:0;font-size:12px;line-height:1.35}
+ #editorPane .bottomrow{flex:none;margin-top:6px;gap:5px;flex-wrap:wrap}
+ #editorPane .next{min-height:32px;font-size:13px;padding:6px 10px}
+ #outputPane .tabs{flex:none;margin-bottom:5px}
+ #outputPane .outbody{flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+ #outputPane .var-scroll{max-height:none}
+ #outputPane .term{min-height:0;max-height:none}
+ #finish:not([hidden]){display:flex;flex-direction:column;flex:0 1 auto;min-height:0;min-width:0;
+   width:min(100%,900px);max-width:none;margin:0 auto;padding:clamp(10px,2.1dvh,24px);gap:clamp(6px,1.2dvh,13px);
+   overflow:hidden;text-align:center
+ }
+ #finish .finish-intro,#finish .finish-scoreline,#finish .finish-note,#finish .row,#finish .actions{flex:none}
+ #finish .finish-intro{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}
+ #finish .finish-icon{font-size:clamp(24px,4.2dvh,40px);line-height:1.15;flex:none}
+ #finish h2{font-size:clamp(18px,2.9dvh,28px);line-height:1.2;overflow-wrap:anywhere}
+ #finish .finish-intro p{margin-top:2px;font-size:clamp(11px,1.6dvh,13px);line-height:1.25}
+ #finish .finish-scoreline{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;line-height:1.2}
+ #finish .bigscore{font-size:clamp(30px,7dvh,58px);margin:0;white-space:nowrap}
+ #finish .finish-scoreline b{font-size:clamp(12px,1.9dvh,16px)}
+ #finish .finish-note{line-height:1.3;font-size:clamp(11px,1.6dvh,13px);overflow-wrap:anywhere}
+ #finish .row{gap:6px;margin:0}
+ #finish .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:clamp(4px,1dvh,10px) 6px;line-height:1.2}
+ #finish .stat b,#finish .stat strong{display:block;font-size:clamp(16px,2.6dvh,24px);line-height:1.15;color:var(--teal2)}
+ #finish .stat span,#finish .stat small{font-size:clamp(10px,1.6dvh,13px)}
+ #finish .finish-table{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #finish table{margin:0;font-size:clamp(11px,1.65dvh,14px);table-layout:auto}
+ #finish td,#finish th{padding:clamp(4px,1.1dvh,9px) clamp(4px,1vw,10px);line-height:1.35;overflow-wrap:anywhere}
+ #finish th{position:sticky;top:0;z-index:1;background:var(--paper)}
+ #finish td:nth-child(2),#finish th:nth-child(2),#finish td:nth-child(3),#finish th:nth-child(3){white-space:nowrap}
+ #finish .actions{gap:6px;margin:0;flex-wrap:wrap}
+ #finish .actions>*{min-height:32px;padding:7px 10px;font-size:clamp(11px,1.65dvh,14px);line-height:1.2;text-align:center}
+}
+@media screen and (min-width:851px) and (max-height:700px){
+ #questionPane .scene.mission-scene{--mission-scene-height:clamp(76px,17dvh,118px)}
+ #questionPane .task-list{gap:4px;margin:6px 0}
+ #questionPane .storymain h2{margin-top:6px}
+}
+@media screen and (max-width:850px){
+ .shell:has(#workspace:not([hidden])) .top,.shell:has(#finish:not([hidden])) .top{gap:4px}
+ .shell:has(#workspace:not([hidden])) .topstats,.shell:has(#finish:not([hidden])) .topstats{width:100%;flex:0 0 auto;justify-content:flex-start;gap:4px}
+ .shell:has(#workspace:not([hidden])) .topstats>*,
+ .shell:has(#finish:not([hidden])) .topstats>*{font-size:11px;padding:4px 6px;min-height:28px}
+ .top:has(#projectHero:not([hidden])) .module-switcher select{padding:4px;max-width:112px}
+ .top:has(#projectHero:not([hidden])) .project-identity h2{font-size:clamp(16px,3.6vw,20px)}
+ .top:has(#projectHero:not([hidden])) .project-identity p{display:none}
+ .top:has(#projectHero:not([hidden])) .logo{height:34px;width:34px}
+ .top:has(#projectHero:not([hidden])) .goalpill{white-space:normal;overflow-wrap:anywhere}
+ .shell:has(#workspace:not([hidden])) .mission-nav{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-bottom:2px}
+ .shell:has(#workspace:not([hidden])) .mission-nav button{flex:0 0 auto;min-height:30px;max-width:188px;padding:4px 7px;font-size:11px;line-height:1.2}
+ .shell:has(#workspace:not([hidden])) .mission-nav .num{height:21px;min-width:21px}
+ .shell:has(#workspace:not([hidden])) .workspace-view-tabs{display:flex;flex:0 0 auto;gap:5px}
+ .workspace-view-tabs button{flex:1;min-width:0;min-height:32px;padding:5px 7px;font-size:12px;background:var(--paper);color:var(--muted);border-color:var(--line)}
+ .workspace-view-tabs button[aria-pressed="true"]{background:var(--teal);color:white;border-color:var(--teal)}
+ #workspace.layout:not([hidden]){display:flex;flex-direction:column;gap:0}
+ #workspace .pane{display:none;flex:1 1 0;width:100%;max-height:100%;min-height:0}
+ #workspace[data-fit-panel="question"] #questionPane{display:block}
+ #workspace[data-fit-panel="editor"] #editorPane,#workspace[data-fit-panel="output"] #outputPane{display:flex}
+ #workspace .pane-divider{display:none}
+ #questionPane .scene.mission-scene{--mission-scene-height:clamp(80px,22dvh,160px)}
+ #outputPane .mobile-next{display:block;flex:none;width:100%;min-height:32px;margin-top:5px;padding:6px 10px}
+ #finish .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #finish .actions>*{width:100%;overflow-wrap:anywhere}
+}
+@media screen and (max-height:560px){
+ #finish:not([hidden]){gap:5px;padding:8px}
+ #finish .finish-intro p{font-size:11px}
+ #finish .bigscore{font-size:30px}
+ #finish .row .stat{padding:4px}
+ #finish .actions>*{min-height:28px;padding:4px 6px}
+ .shell:has(#workspace:not([hidden])) .top .goalpill,.shell:has(#finish:not([hidden])) .top .goalpill{max-width:220px}
+}
+@media print{.workspace-view-tabs,.mobile-next{display:none!important}}

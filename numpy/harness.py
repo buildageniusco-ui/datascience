@@ -4,11 +4,32 @@ import contextlib
 import io
 import json
 import traceback
+import warnings
 import numpy as np
 
 def run_mission(code, mission, dataset, filename, probe_edits):
     spec = json.loads(probe_edits)
     expected_checks = spec["expected"]
+    plt = None
+    plots = []
+    original_show = None
+    def figure_png(fig):
+        output = io.BytesIO()
+        fig.savefig(output, format="png", dpi=120, bbox_inches="tight", facecolor="white", pad_inches=0.12)
+        return base64.b64encode(output.getvalue()).decode("ascii")
+    if spec.get("image"):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        plt.close("all")
+        original_show = plt.show
+        def capture_plots(*args, **kwargs):
+            for number in plt.get_fignums()[:6]:
+                fig = plt.figure(number)
+                if len(plots) < 6:
+                    plots.append(dict(png=figure_png(fig), title="Python plot"))
+            plt.close("all")
+        plt.show = capture_plots
     if spec.get("image"):
         # Derive the targets from the actual uploaded photo, before student code runs.
         reference = {"__name__": "__main__"}
@@ -18,7 +39,10 @@ def run_mission(code, mission, dataset, filename, probe_edits):
             expected_checks = {name: {"value": reference[name], "array": isinstance(reference[name], np.ndarray)}
                                for name in expected_checks}
         except Exception:
-            return dict(passed=False, feedback="Upload a readable picture in Data files and try again.", stdout="", error="Could not read photo.png", variables=[], arrays={}, scalars={}, images={}, frames={})
+            if plt is not None:
+                plt.show = original_show
+                plt.close("all")
+            return dict(passed=False, feedback="Upload a readable picture in Data files and try again.", stdout="", error="Could not read " + filename, variables=[], arrays={}, scalars={}, images={}, frames={})
     env = {"__name__": "__main__"}
     stdout = io.StringIO()
     error = None
@@ -27,6 +51,15 @@ def run_mission(code, mission, dataset, filename, probe_edits):
             exec(compile(code, "student.py", "exec"), env)
     except BaseException as exc:
         error = "".join(traceback.format_exception_only(type(exc), exc)).strip()
+    finally:
+        if plt is not None:
+            try:
+                capture_plots()
+            except Exception:
+                pass
+            finally:
+                plt.show = original_show
+                plt.close("all")
     problems = []
     if not error:
         for name, check in expected_checks.items():
@@ -43,6 +76,8 @@ def run_mission(code, mission, dataset, filename, probe_edits):
                     raise ValueError()
                 if target.dtype.kind == "b":
                     good = actual.dtype.kind == "b" and np.array_equal(actual, target)
+                elif target.dtype.kind in "iu" and actual.dtype.kind in "iu":
+                    good = np.array_equal(actual, target)
                 elif target.dtype.kind in "iuf":
                     good = actual.dtype.kind in "iuf" and np.allclose(actual, target, rtol=1e-6, atol=1e-6)
                 else:
@@ -62,13 +97,18 @@ def run_mission(code, mission, dataset, filename, probe_edits):
             variables.append(dict(name=k,type="ndarray · "+str(v.dtype),size=" × ".join(map(str,v.shape)) or "scalar",value=summary[:180],detail=dict(kind="text",text=summary)))
             if spec.get("image") and k in spec.get("visual", []) and (v.ndim == 2 or (v.ndim == 3 and v.shape[-1] in (3, 4))) and v.size and v.dtype.kind in "biuf":
                 try:
-                    from PIL import Image
+                    from matplotlib.ticker import MaxNLocator
                     display = v.astype(np.uint8) * 255 if v.dtype.kind == "b" else np.clip(v, 0, 255).astype(np.uint8)
-                    picture = Image.fromarray(display)
-                    picture.thumbnail((640, 640))
-                    output = io.BytesIO()
-                    picture.save(output, format="PNG")
-                    images[k] = dict(png=base64.b64encode(output.getvalue()).decode("ascii"), shape=list(v.shape), dtype=str(v.dtype))
+                    fig, ax = plt.subplots(figsize=(7.2, 6.2), layout="constrained")
+                    ax.imshow(display, cmap="gray" if display.ndim == 2 else None, vmin=0 if display.ndim == 2 else None, vmax=255 if display.ndim == 2 else None, interpolation="nearest")
+                    ax.set_xlabel("X (pixel column)")
+                    ax.set_ylabel("Y (pixel row)")
+                    ax.xaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
+                    ax.yaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
+                    ax.set_xlim(-0.5, display.shape[1] - 0.5)
+                    ax.set_ylim(display.shape[0] - 0.5, -0.5)
+                    images[k] = dict(png=figure_png(fig), shape=list(v.shape), dtype=str(v.dtype))
+                    plt.close(fig)
                 except Exception:
                     pass
             if v.size <= 4096 and v.dtype.kind in "biuf" and np.isfinite(v).all():
@@ -80,4 +120,4 @@ def run_mission(code, mission, dataset, filename, probe_edits):
                 val = v.item() if isinstance(v,np.generic) else v
                 if isinstance(val,(str,bool,int,float)) and (not isinstance(val,float) or np.isfinite(val)):
                     scalars[k] = val
-    return dict(passed=not error and not problems, feedback=error or (" ".join(problems) if problems else "Mission complete! Your NumPy results match the targets."),stdout=stdout.getvalue()[:30000],error=error,variables=variables[:150],arrays=arrays,scalars=scalars,images=images,frames={})
+    return dict(passed=not error and not problems, feedback=error or (" ".join(problems) if problems else "Mission complete! Your NumPy results match the targets."),stdout=stdout.getvalue()[:30000],error=error,variables=variables[:150],arrays=arrays,scalars=scalars,images=images,plots=plots,frames={})

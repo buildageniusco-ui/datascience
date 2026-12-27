@@ -74,16 +74,21 @@ def run_mission(code, mission, dataset, filename, probe_edits):
     # Only data actually printed by the student can become the numeric Visual result.
     # Snapshot at print time so a later mutation cannot change an earlier printed result.
     visual_arrays, visual_scalars = {}, {}
+    printed_names = set()
+    required_printed = spec.get("requiredPrinted", [])
     visual_names = spec.get("visual", []) if not spec.get("image") else []
     def student_print(*args, **kwargs):
         builtins.print(*args, **kwargs)
         if kwargs.get("file") not in (None, stdout):
             return
-        for name in visual_names:
+        for name in dict.fromkeys([*visual_names, *required_printed]):
             if name not in env:
                 continue
             value = env[name]
             if not any(value is arg for arg in args):
+                continue
+            printed_names.add(name)
+            if name not in visual_names:
                 continue
             if isinstance(value, np.ndarray) and value.size <= 4096 and value.dtype.kind in "biuf" and np.isfinite(value).all():
                 visual_arrays[name] = dict(shape=list(value.shape), dtype=str(value.dtype), values=value.tolist())
@@ -133,6 +138,9 @@ def run_mission(code, mission, dataset, filename, probe_edits):
             except Exception:
                 problems.append("Check the value or shape of " + name + ".")
     if not error and not problems:
+        missing_prints = [name for name in required_printed if name not in printed_names]
+        if missing_prints:
+            problems.append("Print the requested results: " + ", ".join(missing_prints) + ".")
         required_plots = spec.get("plotExpected", [])
         if required_plots:
             missing = [name for name in required_plots if name not in plotted_names]

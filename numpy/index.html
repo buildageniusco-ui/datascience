@@ -362,7 +362,7 @@
 <section class="card finish" id="finish" hidden></section>
 
 </main><dialog class="var-dialog" id="variableDialog" aria-labelledby="variableDialogName"><div class="var-dialog-head"><div class="var-dialog-title"><h2 id="variableDialogName">Variable value</h2><span class="var-type" id="variableDialogType"></span></div><button class="secondary" id="variableDialogClose" type="button" aria-label="Close variable viewer">Close ×</button></div><div class="var-dialog-body" id="variableDialogBody"></div></dialog><div class="report" id="report"></div>
-<script src="projects.js?v=4"></script><script src="harness.js?v=3"></script><script>
+<script src="projects.js?v=5"></script><script src="harness.js?v=4"></script><script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const initialState = (m) => ({code:m.starter,draft:m.starter,answerMode:false,draftResult:null,draftNotice:null,draftKind:"",attempts:[],hasHint:false,complete:false,result:null,notice:"Complete the template, then run your code. Use Show answer if you get stuck.",kind:""});
@@ -420,7 +420,7 @@ $("photoInput").onchange=async e=>{
 };
 function restoreProgress(){
  try{const saved=JSON.parse(localStorage.getItem(progressKey)||"{}");
-  PROJECTS.forEach((p,i)=>p.missions.forEach((m,j)=>{const old=saved[p.id]?.[j];if(!old||typeof old.code!=="string"||old.code.length>20000)return;
+  PROJECTS.forEach((p,i)=>p.missions.forEach((m,j)=>{const old=saved[p.progressId||p.id]?.[j];if(!old||typeof old.code!=="string"||old.code.length>20000)return;
    const rec=projectStates[i][j];let code=old.code;
    // Upgrade untouched templates; never overwrite student-written answers.
    const normalize=value=>{const text=String(value??"");return (p.image?withPhotoName(text,"your_picture.png"):text).trimEnd();};
@@ -435,7 +435,7 @@ function restoreProgress(){
 }
 restoreProgress();
 function persistProgress(){
- try{const saved={}; PROJECTS.forEach((p,i)=>{saved[p.id]=projectStates[i].map(rec=>({code:rec.answerMode?rec.draft:rec.code,complete:rec.complete,hasHint:rec.hasHint,attempts:rec.attempts.slice(-50).map(a=>({passed:a.passed,hint:a.hint}))}));});localStorage.setItem(progressKey,JSON.stringify(saved));}catch(_){}
+ try{let saved={};try{saved=JSON.parse(localStorage.getItem(progressKey)||"{}")||{}}catch(_){} PROJECTS.forEach((p,i)=>{saved[p.progressId||p.id]=projectStates[i].map(rec=>({code:rec.answerMode?rec.draft:rec.code,complete:rec.complete,hasHint:rec.hasHint,attempts:rec.attempts.slice(-50).map(a=>({passed:a.passed,hint:a.hint}))}));});localStorage.setItem(progressKey,JSON.stringify(saved));}catch(_){}
 }
 let saveTimer;function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persistProgress,250);}
 window.addEventListener("pagehide",persistProgress);
@@ -446,7 +446,7 @@ const validatorIndex=()=>m().validator;
 // The original story artworks are packaged as six 3×3 image sheets.
 const ART_START = {"first-array":0,"dimensions":1,"generator":2,"superpowers":3,"sports":4,"store":9,"coaster":14,"weather":19,"payroll":24,"farm":29,"pixel":34,"city":39,"mars":44,"theme-park":49};
 function artwork(project,missionIndex=0){
- const tile=ART_START[project.id]+missionIndex;
+ const tile=ART_START[project.id]+(project.id==="pixel"?([0,2,1,3,4][missionIndex]??missionIndex):missionIndex);
  const sheet=Math.floor(tile/9)+1,position=tile%9;
  return `<div class="numpy-story-art" aria-hidden="true" style="--story-image:url('assets/numpy-scenes-${sheet}.webp');--story-x:${(position%3)*50}%;--story-y:${Math.floor(position/3)*50}%"></div>`;
 }
@@ -481,7 +481,7 @@ function openProject(i){
 }
 $("homeBtn").onclick=()=>{if(!running&&!loadingPhoto){persistProgress();history.replaceState(null,"",location.pathname+location.search);renderHome();}};
 
-let index=0,tab="visual",running=null,worker=null,workerWait=null,requestNo=0,aborter=null,engineReady=false,workerUrl=null,workerVersions=null,directPy=null,directPromise=null,directVersions=null;
+let selectedPlot=0; let index=0,tab="visual",running=null,worker=null,workerWait=null,requestNo=0,aborter=null,engineReady=false,workerUrl=null,workerVersions=null,directPy=null,directPromise=null,directVersions=null;
 const local=false; // Local launcher changes this to true when serving.
 const PYODIDE_VERSION="0.27.7";
 const CDN_INDEX="https://cdn.jsdelivr.net/pyodide/v"+PYODIDE_VERSION+"/full/";
@@ -518,7 +518,7 @@ function renderMissionScene(){
  scene.innerHTML=artwork(p,index)+'<strong>'+esc(m().skill)+'</strong>';
 }
 function render(){
- renderMissionScene();
+ selectedPlot=0;renderMissionScene();
  $("concept").textContent=m().skill;$("missionIndex").textContent=currentProject().intro?"Practice exercise":(currentProject().assessment?"Class ":"Mission ")+(index+1)+" of "+missions.length;$("title").textContent=m().title;$("story").textContent=m().story;
  $("tasks").innerHTML=m().tasks.map((t,i)=>`<li data-n="${i+1}">${esc(t)}</li>`).join("");$("target").textContent=m().target;
  $("code").value=s().code;lines();$("hintbox").hidden=!s().hasHint;$("hintbox").textContent=m().hint;
@@ -555,7 +555,11 @@ function visual(r){
  let h="", stats="";
  const customPlots=r.plots||[];
  const plotMarkup=(a,name,meta="")=>'<figure class="photo-result"><div class="outtitle"><b>'+esc(name)+'</b>'+(meta?'<span class="chip">'+esc(meta)+'</span>':'')+'<a class="photo-plot-link" download="plot.png" href="data:image/png;base64,'+a.png+'">Save plot ↓</a></div><img class="photo-preview" alt="'+esc(name)+' — image plot with pixel axes" src="data:image/png;base64,'+a.png+'"></figure>';
- if(customPlots.length)h+=customPlots.map((a,i)=>plotMarkup(a,"Plot "+(i+1))).join("");
+ if(customPlots.length){
+ selectedPlot=Math.min(selectedPlot,customPlots.length-1);
+ if(customPlots.length>1)h+='<div class="photo-data-actions" role="group" aria-label="Image plots">'+customPlots.map((a,i)=>'<button class="secondary small" data-plot-index="'+i+'" aria-pressed="'+(i===selectedPlot)+'" '+(i===selectedPlot?'style="border-color:#247060;color:#17604e;font-weight:700"':'')+'>'+esc(a.title&&a.title!=="Python plot"?a.title:"Plot "+(i+1))+'</button>').join("")+'</div>';
+ const a=customPlots[selectedPlot];h+=plotMarkup(a,a.title&&a.title!=="Python plot"?a.title:"Plot "+(selectedPlot+1));
+ }else if(m().explicitPlots)return '<div class="waitbox"><b>No image plot was created.</b><span class="muted">Printed values appear in Terminal. Use plt.imshow() to display a picture.</span></div>';
  const names=m().image?[...new Set(m().visual)]:[...new Set([...m().visual,...Object.keys(r.arrays||{})])];
  for(const name of names){if(r.images?.[name]){
  const a=r.images[name];
@@ -604,7 +608,7 @@ $("outbody").addEventListener("dblclick",e=>{if(tab!=="variables")return;const r
 $("outbody").addEventListener("click",e=>{if(tab!=="variables")return;const btn=e.target.closest("[data-open-variable]");if(btn)openVariable(Number(btn.dataset.openVariable));});
 
 function showOutput(){let r=s().result;document.querySelectorAll(".tab").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false")});$("outputTag").textContent=running?"Running…":r?"Python result":"Waiting for code";
- if(tab==="visual")$("outbody").innerHTML=visual(r);
+ if(tab==="visual"){$("outbody").innerHTML=visual(r);$("outbody").querySelectorAll("[data-plot-index]").forEach(b=>b.onclick=()=>{selectedPlot=Number(b.dataset.plotIndex);showOutput()});}
  else if(tab==="terminal")$("outbody").innerHTML='<pre class="term">'+esc(r?.stdout||"No console output yet. Run your code.")+'</pre>'+(r?.error?'<p class="term-error">'+esc(r.error)+'</p>':'');
  else if(tab==="variables")$("outbody").innerHTML=renderVariables(r);
  else{renderCSV()}}
@@ -763,7 +767,7 @@ async function run(){
   if(!running||running.id!==id)return;
   if(!result||typeof result.passed!=="boolean")throw Error("Unexpected Python response");
   record.result=result;record.attempts.push({code,hint:running.hint,passed:result.passed,feedback:result.feedback});if(result.passed&&(!currentProject().assessment||!record.answerMode))record.complete=true;persistProgress();
-  running=null;tab=result.error?"terminal":"visual";setFeedback(result.feedback,result.passed?"good":"bad");controls();nav();showOutput();if(innerWidth<=850&&(result.passed||result.error))setFitPanel("output");
+  running=null;selectedPlot=0;tab=result.error||(m().explicitPlots&&!result.plots?.length)?"terminal":"visual";setFeedback(result.feedback,result.passed?"good":"bad");controls();nav();showOutput();if(innerWidth<=850&&(result.passed||result.error))setFitPanel("output");
   }catch(e){if(!running||running.id!==id)return;running=null;const loaded=!!directPy||!!workerVersions||!!e.runtimeLoaded;if(!local)destroyWorker();engine(loaded?"Python loaded · runner error":"Python unavailable","err");runtimeLog("Expected Python 3.12.7 / NumPy\n"+String(e?.message||e).slice(0,2000));setFeedback(loaded?"Python loaded successfully, but the worksheet runner hit an internal error. Try running again. No attempt was counted.":local?"Local runner could not respond. Keep launch.py running, then try again. No attempt was counted.":"Python did not initialise. Check your internet connection and try running again. No attempt was counted.","bad");controls();nav();showOutput();}
  finally{clearTimeout(time);aborter=null}
 }

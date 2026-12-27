@@ -12,6 +12,8 @@ def run_mission(code, mission, dataset, filename, probe_edits):
     expected_checks = spec["expected"]
     plt = None
     plots = []
+    plotted_names = set()
+    image_plot_count = 0
     original_show = None
     def figure_png(fig):
         output = io.BytesIO()
@@ -24,12 +26,32 @@ def run_mission(code, mission, dataset, filename, probe_edits):
         plt.close("all")
         original_show = plt.show
         def capture_plots(*args, **kwargs):
+            nonlocal image_plot_count
+            from matplotlib.ticker import MaxNLocator
             for number in plt.get_fignums()[:6]:
                 fig = plt.figure(number)
+                names = []
+                for ax in fig.axes:
+                    if ax.images:
+                        if ax.axison:
+                            if not ax.get_xlabel(): ax.set_xlabel("X (pixel column)")
+                            if not ax.get_ylabel(): ax.set_ylabel("Y (pixel row)")
+                            ax.xaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
+                            ax.yaxis.set_major_locator(MaxNLocator(nbins=7, integer=True))
+                        for artist in ax.images:
+                            image_plot_count += 1
+                            data = np.asarray(artist.get_array())
+                            for name in spec.get("plotExpected", []):
+                                target = expected_checks[name]["value"]
+                                if np.array_equal(data, target):
+                                    plotted_names.add(name)
+                                    if name not in names: names.append(name)
                 if len(plots) < 6:
-                    plots.append(dict(png=figure_png(fig), title="Python plot"))
+                    title = " / ".join(names).replace("_", " ") or "Python plot"
+                    plots.append(dict(png=figure_png(fig), title=title))
             plt.close("all")
-        plt.show = capture_plots
+        # Model answers may themselves contain plt.show(). Never capture model plots.
+        plt.show = lambda *args, **kwargs: plt.close("all")
     if spec.get("image"):
         # Derive the targets from the actual uploaded photo, before student code runs.
         reference = {"__name__": "__main__"}
@@ -38,6 +60,8 @@ def run_mission(code, mission, dataset, filename, probe_edits):
                 exec(compile(spec["solution"], "reference.py", "exec"), reference)
             expected_checks = {name: {"value": reference[name], "array": isinstance(reference[name], np.ndarray)}
                                for name in expected_checks}
+            plt.close("all")
+            plt.show = capture_plots
         except Exception:
             if plt is not None:
                 plt.show = original_show
@@ -86,8 +110,16 @@ def run_mission(code, mission, dataset, filename, probe_edits):
                     raise ValueError()
             except Exception:
                 problems.append("Check the value or shape of " + name + ".")
-    if not error and not problems and not stdout.getvalue().strip():
-        problems.append("Print your results so the Terminal shows your work.")
+    if not error and not problems:
+        required_plots = spec.get("plotExpected", [])
+        if required_plots:
+            missing = [name for name in required_plots if name not in plotted_names]
+            if missing:
+                problems.append("Display " + ", ".join(missing) + " using plt.imshow().")
+            elif image_plot_count < len(required_plots):
+                problems.append("Display each requested image in a separate plot or subplot.")
+        elif spec.get("requiresPrint", True) and not stdout.getvalue().strip():
+            problems.append("Print your results so the Terminal shows your work.")
     variables, arrays, scalars, images = [], {}, {}, {}
     for k, v in env.items():
         if k.startswith("_"):
@@ -95,7 +127,7 @@ def run_mission(code, mission, dataset, filename, probe_edits):
         if isinstance(v, np.ndarray):
             summary = np.array2string(v, threshold=100, max_line_width=100)
             variables.append(dict(name=k,type="ndarray · "+str(v.dtype),size=" × ".join(map(str,v.shape)) or "scalar",value=summary[:180],detail=dict(kind="text",text=summary)))
-            if spec.get("image") and k in spec.get("visual", []) and (v.ndim == 2 or (v.ndim == 3 and v.shape[-1] in (3, 4))) and v.size and v.dtype.kind in "biuf":
+            if spec.get("image") and not spec.get("explicitPlots") and k in spec.get("visual", []) and (v.ndim == 2 or (v.ndim == 3 and v.shape[-1] in (3, 4))) and v.size and v.dtype.kind in "biuf":
                 try:
                     from matplotlib.ticker import MaxNLocator
                     display = v.astype(np.uint8) * 255 if v.dtype.kind == "b" else np.clip(v, 0, 255).astype(np.uint8)

@@ -364,7 +364,7 @@
 <section class="card finish" id="finish" hidden></section>
 
 </main><dialog class="var-dialog" id="variableDialog" aria-labelledby="variableDialogName"><div class="var-dialog-head"><div class="var-dialog-title"><h2 id="variableDialogName">Variable value</h2><span class="var-type" id="variableDialogType"></span></div><button class="secondary" id="variableDialogClose" type="button" aria-label="Close variable viewer">Close ×</button></div><div class="var-dialog-body" id="variableDialogBody"></div></dialog><div class="report" id="report"></div>
-<script src="projects.js?v=7"></script><script src="harness.js?v=6"></script><script>
+<script src="projects.js?v=8"></script><script src="harness.js?v=6"></script><script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const initialState = (m) => ({code:m.starter,draft:m.starter,answerMode:false,draftResult:null,draftNotice:null,draftKind:"",attempts:[],hasHint:false,complete:false,result:null,notice:"Complete the template, then run your code. Use Show answer if you get stuck.",kind:""});

@@ -58,6 +58,34 @@ class OutputConsistencyTests(unittest.TestCase):
                             if name in result["scalars"]:
                                 self.assertIn(name, result["visualScalars"])
 
+    def test_expanded_curriculum_and_required_prints(self):
+        intro = [p for p in PROJECTS if p["intro"]]
+        assessment = next(p for p in PROJECTS if p["assessment"])
+        self.assertEqual(len(intro), 4)
+        self.assertEqual(len(assessment["missions"]), 4)
+        for p in [*intro, assessment]:
+            for m in p["missions"]:
+                with self.subTest(project=p["id"], mission=m["title"]):
+                    self.assertGreaterEqual(len(m["tasks"]), 8 if p["assessment"] else 4)
+                    self.assertEqual({d["name"] for d in m["visualReport"]}, set(m["visual"]))
+                    self.assertFalse(self.execute(p, m, m["starter"])["passed"])
+                    # Remove all output from this stage only, leaving correct calculations.
+                    prefix, _, stage = m["solution"].rpartition("# " + m["title"])
+                    code = prefix + "# " + m["title"] + "\n" + "\n".join(
+                        line for line in stage.splitlines() if not line.startswith("print(")
+                    )
+                    result = self.execute(p, m, code)
+                    self.assertFalse(result["passed"])
+                    self.assertIn("Print the requested results", result["feedback"])
+                    self.assertFalse(result["visualArrays"])
+                    self.assertFalse(result["visualScalars"])
+        dimensions = next(p for p in intro if p["id"] == "dimensions")["missions"][0]
+        self.assertEqual([dimensions["expected"][n]["value"] for n in ("day_dim", "week_dim", "cities_dim")], [1, 2, 3])
+        # The final report must be a fair comparison derived from the previous classes.
+        final = assessment["missions"][-1]["expected"]
+        self.assertEqual(final["new_profit"]["value"] - final["total_profit"]["value"], final["extra_profit"]["value"])
+        self.assertEqual(final["total_turned_away"]["value"] - final["new_turned_away"]["value"], final["extra_served"]["value"])
+
     def test_print_shape_never_displays_source_array(self):
         project = next(p for p in PROJECTS if p["id"] == "sports")
         mission = project["missions"][0]
